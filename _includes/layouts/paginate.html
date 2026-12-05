@@ -2,9 +2,12 @@
 {% assign unpin_posts = site.posts | where: "pin", nil | sort: "date" | reverse %}
 {% assign pin_posts_num = pin_posts | size %}
 {% assign unpin_posts_num = unpin_posts | size %}
-{% assign page_num = paginator.page %}
+{% assign page_num = paginator.page | default: 1 %}
 {% assign min_num = page_num | minus: 1 | times: site.pagination.per_page %}
 {% assign max_num = page_num | times: site.pagination.per_page %}
+{% unless paginator %}
+    {% assign max_num = pin_posts_num | plus: unpin_posts_num %}
+{% endunless %}
 
 {% if pin_posts_num <= min_num %}
     {% assign unpin_start = min_num | minus: pin_posts_num %}
