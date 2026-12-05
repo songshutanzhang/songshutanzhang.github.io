@@ -6,6 +6,11 @@ type: post
 {% assign lang = page.lang | default: site.default_lang %}
 {% assign locales = site.data.locales[lang] %}
 {% assign post = locales.post %}
+{% assign post_toc = '' %}
+{% if site.toc and page.toc != false %}
+    {% capture post_toc %}{% include layouts/toc.html html=content sanitize=true skip_no_ids=true %}{% endcapture %}
+    {% assign post_toc = post_toc | strip %}
+{% endif %}
 <div class="g-banner post-header {{ site.postPatterns | prepend: 'post-pattern-' }} {{ site.theme-color | prepend: 'bgcolor-' }} {% unless page.cover %}post-no-cover{% endunless %}"
     data-theme="{{ site.theme-color }}">
     <div class="post-wrapper">
@@ -97,8 +102,10 @@ type: post
 
     {% assign copyright = post.copyright %}
 
-    <div class="container">
-        {% include layouts/submenu.html %}
+    <div class="container{% if post_toc == '' %} post-container--single{% endif %}">
+        {% if page.submenu or post_toc != '' %}
+            {% include layouts/submenu.html %}
+        {% endif %}
         <div class="contents">
             <article class="markdown-body post">
                 {% include plugins/i18n.html %}
@@ -126,17 +133,12 @@ type: post
                 </div>
             </article>
         </div>
-        {% if page.content contains 'h1' or page.content contains 'h2' or page.content contains 'h3' or page.content
-        contains 'h4' or page.content contains 'h5' or page.content contains 'h6' and site.toc %}
+        {% if post_toc != '' %}
             <div class="table-of-contents">
                 <div class="toc-header"><h2>{{ post.outline }}</h2></div>
-                <div class="toc-body">
-                    {% include layouts/toc.html html=content %}
-                </div>
-        {% else %}
-            <div class="table-of-contents hidden">
-        {% endif %}
+                <div class="toc-body">{{ post_toc }}</div>
             </div>
+        {% endif %}
         </div>
         {% include plugins/others/social_block.html %}
 </main>

@@ -72,6 +72,9 @@
     {% include plugins/comments/artalk_css.html %}
     {% include plugins/search/docsearch_css.html %}
     <link rel="stylesheet" href="{{ "/assets/css/app.min.css" | prepend: site.baseurl }}">
+    {% if layout.type == "post" %}
+    <link rel="stylesheet" href="{{ '/assets/css/post.css' | relative_url }}">
+    {% endif %}
     {% if site.mathjax %}
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     {% endif %}

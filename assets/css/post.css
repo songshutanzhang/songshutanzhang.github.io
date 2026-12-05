@@ -1,0 +1,19 @@
+.post-content > .post-container--single {
+    justify-content: center;
+}
+
+.markdown-body .post-figure {
+    margin: 1.5em 0;
+}
+
+.markdown-body .post-figure img {
+    margin-inline: auto;
+}
+
+.markdown-body .post-figure figcaption {
+    margin-top: 0.5em;
+}
+
+.markdown-body .post-source-list a {
+    overflow-wrap: anywhere;
+}
