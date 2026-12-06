@@ -122,6 +122,8 @@ window.__themeIconAssets = {
     } else if (localStorage.getItem("truth-wheel/lang/v1") === "en") {
       lang = "en";
     }
+    document.documentElement.dataset.dialStyle =
+      localStorage.getItem("truth-wheel/dial-style/v1") === "classic" ? "classic" : "modern";
     document.documentElement.dataset.lang = lang;
     document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
     if (lang === "en") document.title = "TIME · Truth & Heart";
@@ -784,35 +786,84 @@ window.__themeIconAssets = {
   .mobile-options button:focus-visible { outline-offset: -3px; }
   .mobile-options[data-pointer] button:focus-visible { outline: none; }
 
-  /* Home Global Settings Overlay (top-right; stays open across fullscreen transitions) */
-  .home-settings-menu {
-    display: none;
+  :root[data-input-mode="touch"] :is(button, a.reset-btn, [role="button"], [role="tab"]) {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :root[data-input-mode="touch"] :is(button, a.reset-btn, [role="button"], [role="tab"]):focus {
+    outline: none;
+  }
+  [data-touch-pressed] {
+    --touch-wash: rgb(38 38 32 / 16%);
+    background-image: linear-gradient(var(--touch-wash), var(--touch-wash)) !important;
+  }
+  :root[data-theme="night"] [data-touch-pressed], .primary[data-touch-pressed] {
+    --touch-wash: rgb(255 250 235 / 19%);
+  }
+  @media (forced-colors: active) {
+    [data-touch-pressed] { outline: 2px solid Highlight !important; outline-offset: -2px; }
+  }
+
+  .settings-window {
     position: fixed;
-    z-index: 31;
-    inset: auto;
-    margin: 0;
-    width: min(256px, calc(100vw - 24px));
-    padding: var(--space-2) var(--space-4);
+    inset: 0;
+    margin: auto;
+    width: min(100% - 32px, 410px);
+    max-height: calc(100svh - 32px);
+    padding: var(--space-4);
     border: 1px solid var(--layer-border);
     border-radius: var(--radius-layer);
-    background: var(--paper-bright);
     color: var(--ink);
+    background: var(--paper-bright);
     box-shadow: var(--layer-shadow);
+    overscroll-behavior: contain;
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(6px);
     transition: opacity var(--motion-micro) var(--ease-exit), transform var(--motion-micro) var(--ease-exit),
-      display var(--motion-micro) allow-discrete;
+      display var(--motion-micro) allow-discrete, overlay var(--motion-micro) allow-discrete;
   }
-  .home-settings-menu[data-open] {
-    display: block;
+  #judgeAdjustment:not([open]), .settings-window:not([open]) { display: none; }
+  .settings-window[open]:not([data-closing]) {
     opacity: 1;
     transform: none;
     transition-duration: var(--motion-overlay);
     transition-timing-function: var(--ease-enter);
   }
-  @starting-style {
-    .home-settings-menu[data-open] { opacity: 0; transform: translateY(-6px); }
+  @starting-style { .settings-window[open]:not([data-closing]) { opacity: 0; transform: translateY(6px); } }
+  .settings-window::backdrop { background: var(--feedback-scrim); }
+  .settings-deck-clip { overflow: clip; }
+  .settings-deck {
+    display: grid;
+    grid-template-columns: repeat(2, 100%);
+    transition: transform var(--motion-overlay) var(--ease-theme);
   }
+  .home-settings-menu[data-settings-page="language"] .settings-deck { transform: translateX(-100%); }
+  .settings-page { min-width: 0; padding-inline: 3px; }
+  .settings-head { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; margin-block-end: var(--space-2); }
+  .settings-head h2 { flex: 1; margin: 0; font: 500 var(--text-xl)/1.25 var(--serif); }
+  .settings-head button { min-height: 44px; min-width: 42px; }
+  .settings-choice, .settings-link {
+    display: flex; justify-content: space-between; align-items: center; gap: var(--space-2);
+    width: 100%; min-height: 46px; padding: 6px 8px; border: 0; border-radius: var(--radius-control);
+    color: var(--ink); background: none; font: inherit; text-align: start; cursor: pointer;
+  }
+  .settings-choice + .settings-choice { border-top: 1px solid var(--line); }
+  .settings-choice[aria-pressed="true"]::after { content: "✓"; color: var(--accent-dark); }
+  .settings-options { display: inline-flex; gap: 4px; }
+  .settings-options button {
+    min-height: 40px; padding: 5px 10px; border: 1px solid transparent;
+    border-radius: var(--radius-control); background: none; color: var(--ink); font: inherit; cursor: pointer;
+  }
+  .settings-options button[aria-pressed="true"] { background: var(--selected); border-color: var(--line); }
+  .home-settings-menu[data-game] #homeClockRow { display: none; }
+  #judgeAdjustment { width: min(100% - 32px, 570px); overflow: auto; }
+  #judgeAdjustment .judge-adjustment-stage { overflow: auto; max-height: min(46svh, 430px); }
+  #judgeAdjustment .judge-tabs-row { flex-wrap: wrap; }
+  #judgeAdjustment .judge-theme-slot { margin-inline-start: auto; }
+  #judgeAdjustment .judge-actions { position: static; padding: var(--space-2) 0 0; background: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .settings-window, .settings-deck { transition: none; }
+  }
+
   .home-settings-row {
     display: flex;
     align-items: center;
@@ -3081,8 +3132,8 @@ window.__themeIconAssets = {
   :root[data-lang="en"] .brand-word { letter-spacing: 0.07em; }
 
   /* English Editorial Roman Dial (shares exact #wheelWrap size & coordinates with ZH) */
-  :root[data-lang="en"] .wheel-svg { display: none; }
-  :root[data-lang="en"] .wheel-editorial-canvas { display: block; }
+  :root:not([data-dial-style="classic"]) .wheel-svg { display: none; }
+  :root:not([data-dial-style="classic"]) .wheel-editorial-canvas { display: block; }
 
   /* English Homepage Lockup: TIME + TRUTH & HEART
      .setup-title preserves exact --display-brand / line-height: 1 box height so
@@ -3702,10 +3753,10 @@ window.__themeIconAssets = {
     </div>
     <div class="topbar-meta" id="topbarMeta">
       <span id="remainingText" hidden></span>
-      <button class="ghost-btn judge-entry" id="homeSettingsBtn" type="button" aria-controls="homeSettingsMenu" aria-expanded="false">
+      <button class="ghost-btn judge-entry" id="homeSettingsBtn" type="button" aria-haspopup="dialog" aria-controls="homeSettingsMenu" aria-expanded="false">
         <span class="judge-avatar" data-judge-avatar aria-hidden="true"></span><span id="homeSettingsBtnText">设置</span>
       </button>
-      <button class="ghost-btn judge-entry" id="judgeEntry" type="button" aria-controls="judgeInline" aria-expanded="false" hidden>
+      <button class="ghost-btn judge-entry" id="judgeEntry" type="button" aria-haspopup="dialog" aria-controls="judgeAdjustment" aria-expanded="false" hidden>
         <span class="judge-avatar" data-judge-avatar aria-hidden="true"></span><span id="judgeEntryText">设置</span>
       </button>
       <button class="reset-btn share-btn" id="shareBtn" type="button"><span class="share-btn-inner"><span class="share-btn-label">分享</span></span></button>
@@ -3715,7 +3766,13 @@ window.__themeIconAssets = {
     </div>
   </header>
 
-  <div class="home-settings-menu" id="homeSettingsMenu" role="region" aria-label="全局设置">
+  <dialog class="settings-window home-settings-menu" id="homeSettingsMenu" aria-labelledby="settingsHeading">
+    <div class="settings-deck-clip"><div class="settings-deck">
+    <section class="settings-page" id="settingsMain">
+      <header class="settings-head">
+        <h2 id="settingsHeading">设置</h2>
+        <button id="settingsClose" class="ghost-btn" aria-label="关闭设置" type="button">×</button>
+      </header>
     <div class="home-settings-row">
       <label class="home-settings-label" id="homeThemeLabel" for="homeThemeToggle">外观</label>
       <button class="theme-switch liquid-toggle" id="homeThemeToggle" type="button" role="switch" aria-checked="false" aria-labelledby="homeThemeLabel" data-theme-toggle>
@@ -3734,10 +3791,15 @@ window.__themeIconAssets = {
       </button>
     </div>
     <div class="home-settings-row">
-      <span class="home-settings-label" id="homeLangLabel">语言</span>
-      <div class="lang-segment" role="group" aria-labelledby="homeLangLabel" data-lang-switcher>
-        <button type="button" class="lang-segment__btn" data-lang-option="zh" aria-pressed="true">中文</button>
-        <button type="button" class="lang-segment__btn" data-lang-option="en" aria-pressed="false">EN</button>
+      <button id="settingsLanguageOpen" class="settings-link" type="button" aria-controls="settingsLanguage">
+        <span id="homeLangLabel">语言</span><span><span id="languageValue">中文</span> <span aria-hidden="true">›</span></span>
+      </button>
+    </div>
+    <div class="home-settings-row">
+      <span class="home-settings-label" id="dialStyleLabel">表盘外观</span>
+      <div class="settings-options" role="group" aria-labelledby="dialStyleLabel">
+        <button type="button" id="dialStyleModern" data-dial-choice="modern" aria-pressed="true">现代</button>
+        <button type="button" id="dialStyleClassic" data-dial-choice="classic" aria-pressed="false">古典</button>
       </div>
     </div>
     <div class="home-settings-row">
@@ -3752,11 +3814,23 @@ window.__themeIconAssets = {
         <span class="liquid-toggle__track" aria-hidden="true"><span class="liquid-toggle__thumb"></span></span>
       </button>
     </div>
-    <div class="home-settings-row">
+    <div class="home-settings-row" id="homeClockRow">
       <span class="home-settings-label" id="homeClockLabel">表盘时间</span>
       <button class="reset-btn" id="resetHomeClock" type="button">重置表盘</button>
     </div>
-  </div>
+    </section>
+    <section class="settings-page" id="settingsLanguage" inert aria-hidden="true">
+      <header class="settings-head">
+        <button id="settingsLanguageBack" class="ghost-btn" aria-label="返回设置" type="button">‹</button>
+        <h2 id="settingsLanguageHeading">语言</h2>
+      </header>
+      <div role="group" aria-labelledby="settingsLanguageHeading">
+        <button type="button" class="settings-choice" data-lang-option="zh" aria-pressed="true" lang="zh-CN">中文</button>
+        <button type="button" class="settings-choice" data-lang-option="en" aria-pressed="false" lang="en">English</button>
+      </div>
+    </section>
+    </div></div>
+  </dialog>
 
   <main class="layout">
     <section class="wheel-side" id="wheelSide" aria-label="真心话表盘">
@@ -3966,7 +4040,27 @@ window.__themeIconAssets = {
               <label class="judge-check-card"><input type="radio" name="checkInChoice" value="0" checked>还不错，就这样</label>
               <label class="judge-check-card"><input type="radio" name="checkInChoice" value="1">加大力度</label>
             </fieldset>
-            <div id="judgeAdjustment" hidden>
+          </section>
+          <div class="round-pool-slot">
+            <p class="pool-summary round-pool-notice" id="roundPoolNotice" role="status" hidden></p>
+          </div>
+          <div class="action-row round-actions" id="actionRow">
+            <button class="ghost-btn" id="rerollBtn" type="button" hidden>换一道题</button>
+            <button class="primary" id="primaryBtn" type="button" disabled>抽人中</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="sr-only" id="liveStatus" aria-live="polite" aria-atomic="true"></div>
+<div class="judge-feedback" id="judgeFeedback" aria-hidden="true">
+  <div class="judge-adjust-notice" id="judgeAdjustNotice"></div>
+</div>
+
+<dialog class="settings-window" id="judgeAdjustment" aria-labelledby="judgeAdjustmentTitle">
+  <header class="settings-head"><h2 id="judgeAdjustmentTitle" tabindex="-1">设置</h2></header>
               <div class="judge-tabs-row">
                 <div class="judge-tabs" role="tablist" aria-label="设置项目">
                   <button type="button" role="tab" id="judgeTabTemperature" data-judge-section="temperature" aria-selected="true" aria-controls="judgeAdjustmentStage" tabindex="0">水温</button>
@@ -3975,10 +4069,7 @@ window.__themeIconAssets = {
                   <span class="judge-tabs-indicator" aria-hidden="true"></span>
                 </div>
                 <span class="judge-theme-slot">
-                  <div class="lang-segment lang-segment--compact" role="group" aria-label="语言 / Language" data-lang-switcher>
-                    <button type="button" class="lang-segment__btn" data-lang-option="zh" aria-pressed="true">中</button>
-                    <button type="button" class="lang-segment__btn" data-lang-option="en" aria-pressed="false">EN</button>
-                  </div>
+                  <button id="gameGlobalSettings" type="button" class="ghost-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="homeSettingsMenu">偏好</button>
                   <button class="fullscreen-icon-btn" id="gameFullscreenToggle" type="button" role="switch" aria-checked="false" aria-label="全屏" title="全屏" data-fullscreen-toggle>
                     <svg class="fs-icon-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M2.75 6V2.75H6M10 2.75h3.25V6M13.25 10v3.25H10M6 13.25H2.75V10"/>
@@ -4010,25 +4101,7 @@ window.__themeIconAssets = {
                 <button class="ghost-btn" id="judgeCancelAdjustment" type="button">取消</button>
                 <button class="primary" id="judgeApply" type="button">完成</button>
               </div>
-            </div>
-          </section>
-          <div class="round-pool-slot">
-            <p class="pool-summary round-pool-notice" id="roundPoolNotice" role="status" hidden></p>
-          </div>
-          <div class="action-row round-actions" id="actionRow">
-            <button class="ghost-btn" id="rerollBtn" type="button" hidden>换一道题</button>
-            <button class="primary" id="primaryBtn" type="button" disabled>抽人中</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-</div>
-
-<div class="sr-only" id="liveStatus" aria-live="polite" aria-atomic="true"></div>
-<div class="judge-feedback" id="judgeFeedback" aria-hidden="true">
-  <div class="judge-adjust-notice" id="judgeAdjustNotice"></div>
-</div>
+</dialog>
 
 <dialog class="judge-opening" id="judgeOpening" aria-labelledby="judgeOpeningTitle">
   <header class="judge-opening-head">
@@ -5659,7 +5732,7 @@ const JudgeInterface = (() => {
       if (mode === "adjust") {
         byId("judgeTurnLabel").textContent = copy.turnAdjust;
         entry.setAttribute("aria-label", copy.closeAdjustLabel);
-        inlineTitle.textContent = copy.turnAdjust;
+        byId("judgeAdjustmentTitle").textContent = copy.turnAdjust;
         if (editing?.page === "history") onRenderHistory?.();
         requestAnimationFrame(() => syncTabIndicator(true));
       } else if (mode === "check-in") {
@@ -5880,64 +5953,16 @@ const JudgeInterface = (() => {
       else void moveOpening(1);
     }
 
-    function adjustMotion(node, index) {
-      const mobile = matchMedia("(max-width: 980px)").matches;
-      if (mobile) {
-        return {
-          origin: "center bottom",
-          enterFrom: "translateY(28px)",
-          exitTo: "translateY(22px)",
-          delay: index * 20
-        };
-      }
-      const entryRect = entry.getBoundingClientRect();
-      const targetRect = node.getBoundingClientRect();
-      if (!entryRect.width || !targetRect.width) {
-        return {
-          origin: "top right",
-          enterFrom: "translate(18px, -22px) scale(0.96)",
-          exitTo: "translate(14px, -16px) scale(0.97)",
-          delay: index * 28
-        };
-      }
-      const entryCx = entryRect.left + entryRect.width / 2;
-      const entryCy = entryRect.top + entryRect.height / 2;
-      const targetCx = targetRect.left + targetRect.width / 2;
-      const targetCy = targetRect.top + targetRect.height / 2;
-      const dx = entryCx - targetCx;
-      const dy = entryCy - targetCy;
-      const dist = Math.hypot(dx, dy) || 1;
-      const travel = Math.min(44, Math.max(20, dist * 0.16));
-      const tx = ((dx / dist) * travel).toFixed(1);
-      const ty = ((dy / dist) * travel).toFixed(1);
-      const exitTx = ((dx / dist) * travel * 0.72).toFixed(1);
-      const exitTy = ((dy / dist) * travel * 0.72).toFixed(1);
-      const ox = Math.max(0, Math.min(targetRect.width, entryCx - targetRect.left)).toFixed(0);
-      const oy = Math.max(0, Math.min(targetRect.height, entryCy - targetRect.top)).toFixed(0);
-      return {
-        origin: `${ox}px ${oy}px`,
-        enterFrom: `translate(${tx}px, ${ty}px) scale(0.955)`,
-        exitTo: `translate(${exitTx}px, ${exitTy}px) scale(0.97)`,
-        delay: index * 28
-      };
-    }
-
     function showInline(nextMode, title, beforeAnimate) {
-      const copy = getCopy();
       mode = nextMode;
       game.dataset.judge = mode;
       document.body.dataset.judgeMode = mode;
-      entry.setAttribute("aria-expanded", String(mode === "adjust"));
-      byId("judgeTurnLabel").textContent = mode === "adjust" ? copy.turnAdjust : copy.turnCheckIn;
-      if (mode === "adjust") entry.setAttribute("aria-label", copy.closeAdjustLabel);
-      else entry.removeAttribute("aria-label");
+      byId("judgeTurnLabel").textContent = getCopy().turnCheckIn;
       for (const part of turnParts) part.hidden = false;
       inline.hidden = false;
       inlineTitle.textContent = title;
-      inlineTitle.classList.toggle("judge-check-title", mode === "check-in");
-      inlineTitle.classList.toggle("sr-only", mode === "adjust");
-      checkIn.hidden = mode !== "check-in";
-      adjustment.hidden = mode !== "adjust";
+      inlineTitle.classList.add("judge-check-title");
+      checkIn.hidden = false;
       beforeAnimate?.();
       onInlineChange();
       for (const fade of entryFades) fade.cancel();
@@ -5945,35 +5970,11 @@ const JudgeInterface = (() => {
         const style = getComputedStyle(inline);
         const easing = style.getPropertyValue("--ease-enter").trim();
         const duration = parseFloat(style.getPropertyValue("--motion-overlay"));
-        if (mode === "adjust") {
-          const mobile = matchMedia("(max-width: 980px)").matches;
-          const targets = mobile
-            ? [...turnParts, adjustment.querySelector(".judge-tabs-row"), adjustmentStage].filter(Boolean)
-            : [...turnParts, inline];
-          entryFades = targets.map((node, index) => {
-            const motion = adjustMotion(node, index);
-            node.style.transformOrigin = motion.origin;
-            return node.animate([
-              { opacity: 0, transform: motion.enterFrom },
-              { opacity: 1, transform: "none" }
-            ], {
-              duration: duration + 36,
-              delay: motion.delay,
-              easing,
-              fill: "backwards"
-            });
-          });
-          if (mobile) {
-            const actionsBar = adjustment.querySelector(".judge-actions");
-            if (actionsBar) entryFades.push(actionsBar.animate([{ opacity: 0 }, { opacity: 1 }], { duration, easing, fill: "backwards" }));
-          }
-        } else {
-          entryFades = [inline, ...turnParts].map(node => node.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration, easing
-          }));
-        }
+        entryFades = [inline, ...turnParts].map(node => node.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration, easing
+        }));
       }
-      inlineTitle.focus({ preventScroll: mode === "adjust" });
+      inlineTitle.focus();
     }
 
     function clearNotice() {
@@ -6005,6 +6006,7 @@ const JudgeInterface = (() => {
         part.hidden = true;
         part.style.removeProperty("transform-origin");
       }
+      if (adjustment.open) adjustment.close();
       inline.hidden = true;
       inline.style.removeProperty("transform-origin");
       inline.inert = false;
@@ -6024,35 +6026,11 @@ const JudgeInterface = (() => {
     }
 
     function exitSettings(applied) {
-      if (mode !== "adjust" || inlineExit) return;
+      if (mode !== "adjust") return;
       const { afterClose, draft, commit } = editing;
       if (applied) commit(draft);
-      function finish() {
-        closeInline(!afterClose);
-        if (afterClose) {
-          afterClose();
-        } else if (!reducedMotion.matches) {
-          const style = getComputedStyle(game);
-          const duration = parseFloat(style.getPropertyValue("--motion-standard"));
-          const easing = style.getPropertyValue("--ease-enter").trim();
-          const revealNodes = [
-            game.querySelector(".turn-head"),
-            game.querySelector(".person-line:not(.judge-person)"),
-            game.querySelector(".turn-band + .rule"),
-            byId("questionCopy"),
-            byId("actionRow")
-          ].filter(Boolean);
-          for (const node of revealNodes) {
-            node.animate([
-              { opacity: 0, transform: "translateY(3px)" },
-              { opacity: 1, transform: "none" }
-            ], { duration, easing, fill: "backwards" });
-          }
-        }
-      }
-      sliderHost.querySelector('.fluid-slider__text-toggle[aria-expanded="true"]')?.click();
-      if (!window.__isTouchInput?.()) entry.focus({ preventScroll: true });
-      fadeOutInline(finish);
+      closeInline(!afterClose);
+      afterClose?.();
     }
 
     function fadeOutInline(finish) {
@@ -6069,23 +6047,8 @@ const JudgeInterface = (() => {
         easing: style.getPropertyValue("--ease-exit").trim(),
         fill: "forwards"
       };
-      const mobile = matchMedia("(max-width: 980px)").matches;
       const nodes = [game.querySelector(".judge-person"), inline];
-      const fades = nodes.map((node, index) => {
-        if (mode === "adjust" && !mobile) {
-          const motion = adjustMotion(node, index);
-          node.style.transformOrigin = motion.origin;
-          return node.animate([
-            { opacity: getComputedStyle(node).opacity, transform: "none" },
-            { opacity: 0, transform: motion.exitTo }
-          ], timing);
-        }
-        return node.animate([{ opacity: getComputedStyle(node).opacity }, { opacity: 0 }], timing);
-      });
-      if (mode === "adjust") {
-        const rule = game.querySelector(".turn-band + .rule");
-        if (rule) fades.push(rule.animate([{ opacity: 1 }, { opacity: 0 }], timing));
-      }
+      const fades = nodes.map(node => node.animate([{ opacity: getComputedStyle(node).opacity }, { opacity: 0 }], timing));
       inlineExit = fades;
       fades[1].onfinish = () => {
         if (inlineExit !== fades) return;
@@ -6127,7 +6090,7 @@ const JudgeInterface = (() => {
     }
 
     function syncTabIndicator(instant = false) {
-      if (!tabList || !tabIndicator || adjustment.hidden) return;
+      if (!tabList || !tabIndicator || !adjustment.open) return;
       const active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") ?? tabs[0];
       if (!active || !active.offsetWidth) return;
       const snap = instant || reducedMotion.matches || !tabList.hasAttribute("data-indicator-ready");
@@ -6160,7 +6123,13 @@ const JudgeInterface = (() => {
     function openAdjustment(initial, preview, commit, afterClose) {
       clearNotice();
       editing = { draft: JudgeSelection.preferences(initial), preview, commit, afterClose, page: "temperature" };
-      showInline("adjust", getCopy().turnAdjust, () => renderAdjustment(true));
+      mode = "adjust";
+      entry.setAttribute("aria-expanded", "true");
+      byId("judgeAdjustmentTitle").textContent = getCopy().turnAdjust;
+      adjustment.showModal();
+      renderAdjustment(true);
+      onInlineChange();
+      byId("judgeAdjustmentTitle").focus({ preventScroll: true });
     }
 
     byId("judgeReturn").addEventListener("click", () => { void closeOpening(); });
@@ -6227,9 +6196,9 @@ const JudgeInterface = (() => {
     document.fonts?.ready?.then(() => syncTabIndicator(true));
     byId("judgeCancelAdjustment").addEventListener("click", dismissSettings);
     byId("judgeApply").addEventListener("click", () => exitSettings(true));
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && mode === "adjust" && !document.querySelector("dialog[open]") &&
-          !sliderHost.querySelector(".fluid-slider__explanation[data-open]")) dismissSettings();
+    adjustment.addEventListener("cancel", event => {
+      event.preventDefault();
+      dismissSettings();
     });
     document.addEventListener("pointerdown", event => {
       if (feedback.hasAttribute("data-visible") && !notice.contains(event.target)) clearNotice();
@@ -6570,6 +6539,7 @@ const JudgeInterface = (() => {
   }
 
   const isEn = () => document.documentElement.dataset.lang === "en";
+  const isModernDial = () => document.documentElement.dataset.dialStyle !== "classic";
 
   function getQuestionCopy(question) {
     if (!question) return { text: "", annotations: null };
@@ -6824,70 +6794,71 @@ const JudgeInterface = (() => {
   }
 
   function initHomeSettingsMenu() {
-    const trigger = el.homeSettingsBtn;
     const menu = el.homeSettingsMenu;
-    if (!trigger || !menu) return () => {};
-    const viewport = window.visualViewport;
-    const inset = 12;
-    const gap = 8;
-    const isOpen = () => menu.hasAttribute("data-open");
-    function place() {
-      const anchor = trigger.getBoundingClientRect();
-      if (!anchor.width) return;
-      const left = (viewport?.offsetLeft ?? 0) + inset;
-      const top = (viewport?.offsetTop ?? 0) + inset;
-      const right = left + (viewport?.width ?? document.documentElement.clientWidth) - 2 * inset;
-      const width = Math.min(256, right - left);
-      menu.style.width = width + "px";
-      menu.style.left = Math.max(left, Math.min(anchor.right - width, right - width)) + "px";
-      menu.style.top = Math.max(top, anchor.bottom + gap) + "px";
+    const trigger = el.homeSettingsBtn;
+    const gameTrigger = document.getElementById("gameGlobalSettings");
+    const main = document.getElementById("settingsMain");
+    const language = document.getElementById("settingsLanguage");
+    const languageOpen = document.getElementById("settingsLanguageOpen");
+    const back = document.getElementById("settingsLanguageBack");
+    const faceButtons = [...menu.querySelectorAll("[data-dial-choice]")];
+    const key = "truth-wheel/dial-style/v1";
+    let opener;
+
+    function page(next, focus = true) {
+      const detail = next === "language";
+      menu.dataset.settingsPage = next;
+      main.inert = detail;
+      language.inert = !detail;
+      main.setAttribute("aria-hidden", String(detail));
+      language.setAttribute("aria-hidden", String(!detail));
+      menu.setAttribute("aria-labelledby", detail ? "settingsLanguageHeading" : "settingsHeading");
+      if (focus) (detail ? back : languageOpen).focus({ preventScroll: true });
     }
-    function toggle(open) {
-      const next = Boolean(open);
-      trigger.setAttribute("aria-expanded", String(next));
-      if (next) {
-        place();
-        for (const t of liquidToggles) t.syncGeometry();
+    function setAppearance(face, persist = false) {
+      const value = face === "classic" ? "classic" : "modern";
+      document.documentElement.dataset.dialStyle = value;
+      for (const button of faceButtons) button.setAttribute("aria-pressed", String(button.dataset.dialChoice === value));
+      if (persist) {
+        try { localStorage.setItem(key, value); } catch {}
       }
-      menu.toggleAttribute("data-open", next);
+      if (value === "modern") requestAnimationFrame(() => editorialDial.resize(true));
+    }
+    function open(button) {
+      if (menu.open) return;
+      opener = button;
+      opener.setAttribute("aria-expanded", "true");
+      menu.toggleAttribute("data-game", button === gameTrigger);
+      page("main", false);
+      menu.showModal();
+      for (const toggle of liquidToggles) toggle.syncGeometry();
     }
     function close() {
-      if (isOpen()) toggle(false);
+      if (!menu.open) return;
+      void dismissDialog(menu);
     }
-    trigger.addEventListener("click", () => toggle(!isOpen()));
-    document.addEventListener("pointerdown", (event) => {
-      if (isOpen() && !menu.contains(event.target) && !trigger.contains(event.target)) toggle(false);
+    trigger.addEventListener("click", () => open(trigger));
+    gameTrigger.addEventListener("click", () => open(gameTrigger));
+    languageOpen.addEventListener("click", () => page("language"));
+    back.addEventListener("click", () => page("main"));
+    document.getElementById("settingsClose").addEventListener("click", close);
+    menu.addEventListener("cancel", event => {
+      event.preventDefault();
+      if (menu.dataset.settingsPage === "language") page("main");
+      else close();
     });
-    let lastFsChangeAt = 0;
-    document.addEventListener("keydown", (event) => {
-      if (isOpen() && event.key === "Escape" &&
-          !document.fullscreenElement && !document.webkitFullscreenElement &&
-          performance.now() - lastFsChangeAt > 250) {
-        toggle(false);
-        trigger.focus({ preventScroll: true });
-      }
+    menu.addEventListener("close", () => {
+      opener?.setAttribute("aria-expanded", "false");
+      if (window.__isTouchInput?.() && document.activeElement === opener) opener.blur();
     });
-    function reposition() {
-      if (isOpen()) {
-        place();
-        for (const t of liquidToggles) t.syncGeometry();
-      }
-    }
-    function onFullscreenRelayout() {
-      lastFsChangeAt = performance.now();
-      reposition();
-      requestAnimationFrame(reposition);
-      setTimeout(reposition, 140);
-    }
-    window.addEventListener("resize", () => {
-      reposition();
-      for (const t of liquidToggles) t.syncGeometry();
+    for (const button of faceButtons) button.addEventListener("click", () => setAppearance(button.dataset.dialChoice, true));
+    window.addEventListener("storage", event => {
+      if (event.key === key || event.key === null) setAppearance(event.newValue);
     });
-    window.addEventListener("scroll", reposition, { passive: true });
-    document.addEventListener("fullscreenchange", onFullscreenRelayout);
-    document.addEventListener("webkitfullscreenchange", onFullscreenRelayout);
-    viewport?.addEventListener("resize", reposition);
-    viewport?.addEventListener("scroll", reposition);
+    new ResizeObserver(() => {
+      if (menu.open) for (const toggle of liquidToggles) toggle.syncGeometry();
+    }).observe(menu);
+    setAppearance(document.documentElement.dataset.dialStyle);
     return close;
   }
 
@@ -7540,7 +7511,7 @@ const JudgeInterface = (() => {
     }
 
     function resize(force = false) {
-      if (!force && !isEn()) return false;
+      if (!force && !isModernDial()) return false;
       const host = canvas.parentElement;
       const w = Math.round(canvas.clientWidth || host?.clientWidth || 0);
       if (!w) return false;
@@ -7554,7 +7525,7 @@ const JudgeInterface = (() => {
     }
 
     function paint(force = false) {
-      if (!force && !isEn()) return;
+      if (!force && !isModernDial()) return;
       if (!sizePx || Math.min(window.devicePixelRatio || 1, 2.5) !== dpr) resize(true);
       if (!sizePx) return;
       const col = getColors();
@@ -7781,11 +7752,11 @@ const JudgeInterface = (() => {
     function stepFlash() {
       flashRaf = 0;
       paint();
-      if (flash && isEn()) flashRaf = requestAnimationFrame(stepFlash);
+      if (flash && isModernDial()) flashRaf = requestAnimationFrame(stepFlash);
     }
 
     function flashTick(deg) {
-      if (!isEn() || REDUCED_MOTION.matches) return;
+      if (!isModernDial() || REDUCED_MOTION.matches) return;
       const tickIdx = ((Math.round(deg / 6) % 60) + 60) % 60;
       flash = { tickIdx, start: performance.now(), duration: 600 };
       cancelAnimationFrame(flashRaf);
@@ -7794,11 +7765,11 @@ const JudgeInterface = (() => {
 
     if (typeof ResizeObserver === "function" && canvas.parentElement) {
       new ResizeObserver(() => {
-        if (isEn() && resize(true)) paint(true);
+        if (isModernDial() && resize(true)) paint(true);
       }).observe(canvas.parentElement);
     }
-    document.fonts?.ready?.then(() => { if (isEn()) paint(true); });
-    document.fonts?.addEventListener?.("loadingdone", () => { if (isEn()) paint(true); });
+    document.fonts?.ready?.then(() => { if (isModernDial()) paint(true); });
+    document.fonts?.addEventListener?.("loadingdone", () => { if (isModernDial()) paint(true); });
 
     return {
       setPose(h, m) {
@@ -7816,7 +7787,7 @@ const JudgeInterface = (() => {
       },
       flashTick,
       syncTheme() {
-        if (isEn()) paint(true);
+        if (isModernDial()) paint(true);
       },
       resize(force = false) {
         if (resize(force) || force) paint(force);
@@ -8096,7 +8067,7 @@ const JudgeInterface = (() => {
             : `${Math.floor(shownMinute / 60) || 12}点${shownMinute % 60}分`);
         }
       }
-      if (isEn()) editorialDial?.resize(true);
+      if (isModernDial()) editorialDial?.resize(true);
     }
     function setHome() {
       home = true;
@@ -9604,6 +9575,15 @@ const JudgeInterface = (() => {
       setAttr("homeSettingsMenu", "aria-label", en ? "Global Settings" : "全局设置");
       setText("homeThemeLabel", en ? "Theme" : "外观");
       setText("homeLangLabel", en ? "Language" : "语言");
+      setText("settingsHeading", en ? "Settings" : "设置");
+      setText("settingsLanguageHeading", en ? "Language" : "语言");
+      setText("languageValue", en ? "English" : "中文");
+      setText("gameGlobalSettings", en ? "Preferences" : "偏好");
+      setAttr("settingsClose", "aria-label", en ? "Close settings" : "关闭设置");
+      setAttr("settingsLanguageBack", "aria-label", en ? "Back to settings" : "返回设置");
+      setText("dialStyleLabel", en ? "Dial style" : "表盘外观");
+      setText("dialStyleModern", en ? "Modern" : "现代");
+      setText("dialStyleClassic", en ? "Classic" : "古典");
       setText("homeMotionLabel", en ? "Motion" : "动态效果");
       setText("homeFullscreenLabel", en ? "Fullscreen" : "全屏");
       setText("homeClockLabel", en ? "Dial Time" : "表盘时间");
@@ -9679,7 +9659,7 @@ const JudgeInterface = (() => {
       document.dispatchEvent(new CustomEvent("time:langchange", { detail: { lang } }));
       requestAnimationFrame(() => {
         for (const t of liquidToggles) t.syncGeometry();
-        if (lang === "en") editorialDial.resize(true);
+        if (isModernDial()) editorialDial.resize(true);
       });
     }
 
@@ -9712,9 +9692,28 @@ const JudgeInterface = (() => {
     root.dataset.inputMode = coarse.matches ? "touch" : "pointer";
     window.__isTouchInput = () => root.dataset.inputMode === "touch";
 
-    document.addEventListener("pointerdown", (event) => {
-      root.dataset.inputMode = event.pointerType === "touch" || coarse.matches ? "touch" : "pointer";
+    const controls = 'button:not(.wheel-wrap), a.reset-btn, [role="button"], [role="tab"]';
+    let press;
+    function clearPress(event) {
+      if (!press || (event?.pointerId !== undefined && event.pointerId !== press.id)) return;
+      press.element.removeAttribute("data-touch-pressed");
+      press = null;
+    }
+    document.addEventListener("pointerdown", event => {
+      const touch = event.pointerType === "touch" || event.pointerType === "pen";
+      root.dataset.inputMode = touch ? "touch" : "pointer";
+      if (!touch || !event.isPrimary || event.button !== 0) return;
+      const element = event.target.closest(controls);
+      if (!element || element.matches(':disabled, [aria-disabled="true"]')) return;
+      clearPress();
+      press = { id: event.pointerId, element };
+      element.setAttribute("data-touch-pressed", "");
     }, { capture: true, passive: true });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      document.addEventListener(type, clearPress, { capture: true, passive: true });
+    }
+    window.addEventListener("blur", () => clearPress());
+    window.addEventListener("pagehide", () => clearPress());
 
     document.addEventListener("keydown", (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -9731,7 +9730,6 @@ const JudgeInterface = (() => {
       setTimeout(() => {
         if (!window.__isTouchInput()) return;
         if (document.activeElement !== control) return;
-        if (control.getAttribute("aria-expanded") === "true") return;
         control.blur();
       }, 0);
     });
