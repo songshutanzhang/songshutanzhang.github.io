@@ -65,7 +65,8 @@
     display: flex;
     flex-direction: column;
   }
-  .shell[data-layout="3"] {
+  .shell[data-layout="3"],
+  .shell[data-layout="wide"] {
     width: min(1600px, calc(100% - 36px));
   }
 
@@ -318,27 +319,57 @@
   }
 
   /* Settings List & Liquid Toggle (Adapted from Truth-or-Dare Toggle Motion Lab) */
+  #global-settings-popover {
+    width: 332px;
+    max-width: calc(100vw - 24px);
+  }
   .settings-toggle-list {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    max-height: min(44vh, 330px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(132, 155, 141, .28) transparent;
   }
   .settings-row {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 10px;
     padding: 7px 8px;
     border-radius: 6px;
-    transition: background 120ms ease;
+    transition: background 120ms ease, opacity 120ms ease;
   }
   .settings-row:hover {
     background: rgba(255, 255, 255, .04);
   }
+  .settings-row.is-dragging {
+    opacity: .42;
+    background: rgba(40, 237, 145, .07);
+  }
+  .settings-row.is-drop-before::before,
+  .settings-row.is-drop-after::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--green);
+    box-shadow: 0 0 8px rgba(40, 237, 145, .55);
+    pointer-events: none;
+  }
+  .settings-row.is-drop-before::before { top: -1px; }
+  .settings-row.is-drop-after::after { bottom: -1px; }
   .settings-row-label {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
     font-size: 13px;
     font-weight: 520;
     color: var(--text);
@@ -349,6 +380,128 @@
     height: 15px;
     color: var(--muted);
     flex: none;
+  }
+  .settings-row-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .drag-grip {
+    width: 14px;
+    height: 18px;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    color: var(--dim);
+    cursor: grab;
+    opacity: .65;
+    transition: color 120ms ease, opacity 120ms ease;
+  }
+  .settings-row:hover .drag-grip {
+    opacity: 1;
+    color: var(--muted);
+  }
+  .settings-row.is-dragging .drag-grip {
+    cursor: grabbing;
+  }
+  .drag-grip svg {
+    width: 11px;
+    height: 13px;
+  }
+  .settings-row-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+  }
+  .row-mini-btn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    opacity: .76;
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color 120ms ease, opacity 120ms ease, background 120ms ease, border-color 120ms ease;
+  }
+  .row-mini-btn:hover:not(:disabled),
+  .row-mini-btn:focus-visible:not(:disabled) {
+    color: var(--text);
+    opacity: 1;
+    background: rgba(255, 255, 255, .08);
+    border-color: rgba(132, 155, 141, .28);
+    outline: none;
+  }
+  .row-mini-btn:disabled {
+    opacity: .22;
+    cursor: default;
+  }
+  .row-mini-btn svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+  }
+  .settings-row-controls .liquid-toggle {
+    margin-left: 3px;
+  }
+  .settings-add-btn {
+    width: 100%;
+    height: 33px;
+    margin-top: 6px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px dashed rgba(132, 155, 141, .32);
+    border-radius: 6px;
+    background: rgba(40, 237, 145, .035);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 540;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+  }
+  .settings-add-btn:hover,
+  .settings-add-btn:focus-visible {
+    border-color: rgba(40, 237, 145, .58);
+    background: rgba(40, 237, 145, .1);
+    color: #ffffff;
+    outline: none;
+  }
+  .settings-add-btn svg {
+    width: 13px;
+    height: 13px;
+    color: var(--green);
+    flex: none;
+  }
+  .settings-json-btn {
+    height: 27px;
+    padding: 0 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, .03);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 520;
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    white-space: nowrap;
+  }
+  .settings-json-btn:hover,
+  .settings-json-btn:focus-visible {
+    color: var(--text);
+    border-color: rgba(40, 237, 145, .42);
+    background: rgba(40, 237, 145, .08);
+    outline: none;
   }
   .liquid-toggle {
     --lt-w: 44px;
@@ -415,7 +568,7 @@
     padding: 24px 0;
   }
 
-  /* Panels Layout: 1 / 2 / 3 (3-col) / 4 (2x2) */
+  /* Panels Layout: 1 / 2 / 3 (3-col) / 4 (2x2) / 5+ (3-col) */
   .panels {
     margin: auto 0;
     width: 100%;
@@ -432,7 +585,7 @@
   .panels[data-count="4"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .panels[data-count="3"] {
+  .panels[data-cols="3"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
@@ -524,6 +677,7 @@
     align-items: baseline;
     gap: 8px;
     min-width: 0;
+    flex: 1;
     flex-wrap: wrap;
   }
   .provider h2 {
@@ -532,6 +686,9 @@
     font-weight: 600;
     letter-spacing: -.02em;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
   .pool-tag {
     font-size: 11px;
@@ -541,12 +698,20 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    max-width: 100%;
   }
-  .pool-switch-btn {
-    height: 26px;
-    padding: 0 9px;
+  .panel-head-actions {
     display: inline-flex;
     align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+  .pool-switch-btn,
+  .card-edit-btn {
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 5px;
     flex: none;
     border: 1px solid var(--line-soft);
@@ -559,18 +724,29 @@
     transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
     white-space: nowrap;
   }
-  .pool-switch-btn:hover {
+  .pool-switch-btn {
+    padding: 0 9px;
+  }
+  .card-edit-btn {
+    width: 26px;
+    padding: 0;
+  }
+  .pool-switch-btn:hover,
+  .card-edit-btn:hover {
     color: var(--text);
     border-color: color-mix(in srgb, var(--accent) 45%, transparent);
     background: color-mix(in srgb, var(--accent) 10%, transparent);
   }
-  .pool-switch-btn:focus-visible {
+  .pool-switch-btn:focus-visible,
+  .card-edit-btn:focus-visible {
     outline: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
     outline-offset: 2px;
   }
-  .pool-switch-btn svg {
+  .pool-switch-btn svg,
+  .card-edit-btn svg {
     width: 12px;
     height: 12px;
+    display: block;
   }
 
   /* Window Section */
@@ -1208,16 +1384,381 @@
     }
   }
 
+  /* Modals (Custom Platform Editor & JSON State) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(4, 8, 6, .74);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 170ms ease, visibility 0s linear 170ms;
+  }
+  .modal-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 180ms ease, visibility 0s linear 0s;
+  }
+  .modal-dialog {
+    width: min(468px, 100%);
+    max-height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(120, 152, 134, .32);
+    border-radius: 9px;
+    background: linear-gradient(160deg, #101a15 0%, #0a120e 100%);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, .68), inset 0 1px rgba(255, 255, 255, .05);
+    transform: translateY(8px) scale(.975);
+    transition: transform 200ms cubic-bezier(.16, 1, .3, 1);
+    overflow: hidden;
+  }
+  .modal-backdrop.is-open .modal-dialog {
+    transform: translateY(0) scale(1);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 18px 13px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .modal-header h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -.01em;
+  }
+  .modal-close {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--muted);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+  .modal-close:hover,
+  .modal-close:focus-visible {
+    color: var(--text);
+    background: rgba(255, 255, 255, .06);
+    border-color: var(--line-soft);
+    outline: none;
+  }
+  .modal-close svg {
+    width: 14px;
+    height: 14px;
+  }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .seg-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(7, 12, 10, .9);
+  }
+  .seg-tab {
+    height: 31px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 540;
+    cursor: pointer;
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .seg-tab:hover {
+    color: var(--text);
+  }
+  .seg-tab[aria-selected="true"] {
+    background: rgba(40, 237, 145, .12);
+    border-color: rgba(40, 237, 145, .34);
+    color: #eef8f2;
+  }
+  .modal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .modal-field.is-hidden {
+    display: none;
+  }
+  .modal-label {
+    font-size: 11.5px;
+    font-weight: 540;
+    color: var(--muted);
+  }
+  .modal-input,
+  .modal-textarea {
+    width: 100%;
+    border: 1px solid #2a3a32;
+    border-radius: 5px;
+    background: #070d0a;
+    color: var(--text);
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .modal-input {
+    height: 36px;
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  .modal-textarea {
+    min-height: 186px;
+    padding: 10px 11px;
+    font: 12px/1.5 var(--mono);
+    resize: vertical;
+  }
+  .modal-input:focus,
+  .modal-textarea:focus {
+    border-color: rgba(40, 237, 145, .65);
+    box-shadow: 0 0 0 2px rgba(40, 237, 145, .13);
+  }
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .preset-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(8, 14, 11, .82);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .preset-option:hover {
+    border-color: rgba(132, 155, 141, .45);
+    background: rgba(17, 27, 22, .9);
+  }
+  .preset-option[aria-pressed="true"] {
+    border-color: rgba(40, 237, 145, .62);
+    background: rgba(40, 237, 145, .1);
+  }
+  .preset-option-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 5px;
+    border: 1px solid var(--line-soft);
+    background: rgba(255, 255, 255, .03);
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .preset-option[aria-pressed="true"] .preset-option-mark {
+    color: var(--green);
+    border-color: rgba(40, 237, 145, .35);
+    background: rgba(40, 237, 145, .09);
+  }
+  .preset-option-mark svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+  }
+  .preset-option-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .preset-option-name {
+    font-size: 12.5px;
+    font-weight: 580;
+    color: var(--text);
+  }
+  .preset-option-sub {
+    font-size: 10.5px;
+    color: var(--dim);
+  }
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .icon-option {
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(8, 14, 11, .82);
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+  }
+  .icon-option:hover {
+    color: var(--text);
+    border-color: rgba(132, 155, 141, .45);
+  }
+  .icon-option[aria-pressed="true"] {
+    color: var(--green);
+    border-color: rgba(40, 237, 145, .65);
+    background: rgba(40, 237, 145, .1);
+  }
+  .icon-option svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+  }
+  .modal-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 11px;
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    background: rgba(7, 13, 10, .62);
+  }
+  .modal-switch-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .modal-switch-text strong {
+    font-size: 12.5px;
+    font-weight: 560;
+    color: var(--text);
+  }
+  .modal-switch-text span {
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .pool-inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .pool-inputs-grid.is-hidden {
+    display: none;
+  }
+  .modal-error {
+    font-size: 11.5px;
+    color: var(--red);
+    min-height: 16px;
+  }
+  .modal-error:empty {
+    display: none;
+  }
+  .modal-hint {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 0;
+  }
+  .modal-status {
+    font-size: 11.5px;
+    color: var(--green);
+  }
+  .modal-status.is-error {
+    color: var(--red);
+  }
+  .modal-status:empty {
+    display: none;
+  }
+  .json-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 18px 15px;
+    border-top: 1px solid var(--line-soft);
+    background: rgba(6, 11, 9, .55);
+  }
+  .modal-footer-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .modal-btn {
+    height: 33px;
+    padding: 0 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgba(13, 21, 17, .9);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 540;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+    white-space: nowrap;
+  }
+  .modal-btn:hover {
+    border-color: rgba(155, 185, 168, .42);
+    background: rgba(22, 34, 28, .96);
+  }
+  .modal-btn.is-primary {
+    border-color: rgba(40, 237, 145, .58);
+    background: rgba(40, 237, 145, .15);
+    color: #e9fff3;
+  }
+  .modal-btn.is-primary:hover {
+    border-color: var(--green);
+    background: rgba(40, 237, 145, .24);
+  }
+  .modal-btn.is-danger {
+    border-color: rgba(250, 76, 70, .32);
+    color: #ff9c98;
+    background: rgba(250, 76, 70, .06);
+  }
+  .modal-btn.is-danger:hover,
+  .modal-btn.is-danger.is-confirming {
+    border-color: var(--red);
+    color: #ffffff;
+    background: rgba(250, 76, 70, .24);
+  }
+  .modal-btn.is-hidden {
+    display: none;
+  }
+
   @media (max-width: 1180px) {
-    .panels[data-count="3"] {
+    .panels[data-cols="3"] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (max-width: 860px) {
     .panels,
     .panels[data-count="2"],
-    .panels[data-count="3"],
-    .panels[data-count="4"] {
+    .panels[data-count="4"],
+    .panels[data-cols="3"] {
       grid-template-columns: 1fr;
     }
     .panel-card { padding: 20px; }
@@ -1228,6 +1769,8 @@
     .countdown { font-size: clamp(23px, 6.8vw, 32px); }
     .reset-line { font-size: 13.5px; text-align: left; }
     .metrics-block { padding: 14px 10px; }
+    .pool-inputs-grid,
+    .preset-grid { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -1294,8 +1837,14 @@
           </svg>
         </button>
         <div class="menu-popover" id="global-settings-popover" role="dialog" aria-label="设置">
-          <div class="menu-title" data-i18n="settingsTitle">启用监控平台</div>
+          <div class="menu-title" data-i18n="settingsTitle">监控平台与排序</div>
           <div class="settings-toggle-list" id="provider-toggles"></div>
+          <button class="settings-add-btn" type="button" id="add-platform-btn">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M8 3.2v9.6M3.2 8h9.6"></path>
+            </svg>
+            <span data-i18n="addPlatformBtn">新建监控平台</span>
+          </button>
           <div class="menu-divider"></div>
           <div class="settings-row">
             <span class="settings-row-label">
@@ -1310,6 +1859,16 @@
               <span class="liquid-toggle__thumb"></span>
             </button>
           </div>
+          <div class="settings-row">
+            <span class="settings-row-label">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5.5 3.5H4a1 1 0 0 0-1 1v2.2a1 1 0 0 1-.8 1 1 1 0 0 1 .8 1v2.3a1 1 0 0 0 1 1h1.5"></path>
+                <path d="M10.5 3.5H12a1 1 0 0 1 1 1v2.2a1 1 0 0 0 .8 1 1 1 0 0 0-.8 1v2.3a1 1 0 0 1-1 1h-1.5"></path>
+              </svg>
+              <span data-i18n="jsonStateLabel">JSON 状态</span>
+            </span>
+            <button class="settings-json-btn" type="button" id="open-json-modal-btn" data-i18n="jsonManageBtn">导入 / 导出</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1319,6 +1878,109 @@
     <section class="panels" id="panels" data-count="4" aria-label="Weekly usage monitors"></section>
   </div>
 </main>
+
+<!-- Create / Edit Custom Platform Modal -->
+<div class="modal-backdrop" id="platform-modal" aria-hidden="true">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="platform-modal-title">
+    <div class="modal-header">
+      <h3 id="platform-modal-title" data-i18n="createPlatformTitle">新建监控平台</h3>
+      <button class="modal-close" type="button" id="platform-modal-close" aria-label="关闭">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field" id="platform-mode-field">
+        <span class="modal-label" data-i18n="createModeLabel">创建方式</span>
+        <div class="seg-tabs" role="tablist">
+          <button class="seg-tab" type="button" role="tab" id="mode-tab-preset" data-mode="preset" aria-selected="true" data-i18n="modePreset">基于预设平台</button>
+          <button class="seg-tab" type="button" role="tab" id="mode-tab-blank" data-mode="blank" aria-selected="false" data-i18n="modeBlank">纯新建平台</button>
+        </div>
+      </div>
+
+      <div class="modal-field" id="platform-preset-field">
+        <span class="modal-label" data-i18n="selectPresetLabel">选择基础平台</span>
+        <div class="preset-grid" id="preset-picker"></div>
+      </div>
+
+      <div class="modal-field is-hidden" id="platform-icon-field">
+        <span class="modal-label" data-i18n="selectIconLabel">平台图标</span>
+        <div class="icon-grid" id="icon-picker"></div>
+      </div>
+
+      <div class="modal-field">
+        <label class="modal-label" for="platform-name-input" data-i18n="platformNameLabel">平台名称</label>
+        <input class="modal-input" id="platform-name-input" type="text" maxlength="40" autocomplete="off">
+      </div>
+
+      <div class="modal-switch-row">
+        <div class="modal-switch-text">
+          <strong data-i18n="dualPoolLabel">双模型池模式</strong>
+          <span data-i18n="dualPoolDesc">开启后可在卡片内翻转切换 2 个独立模型池</span>
+        </div>
+        <button class="liquid-toggle" type="button" role="switch" id="dual-pool-toggle" aria-checked="false" aria-label="双模型池模式">
+          <span class="liquid-toggle__track"></span>
+          <span class="liquid-toggle__thumb"></span>
+        </button>
+      </div>
+
+      <div class="pool-inputs-grid is-hidden" id="pool-names-grid">
+        <div class="modal-field">
+          <label class="modal-label" for="pool1-name-input" data-i18n="pool1Label">模型池 1 名称</label>
+          <input class="modal-input" id="pool1-name-input" type="text" maxlength="36" autocomplete="off">
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="pool2-name-input" data-i18n="pool2Label">模型池 2 名称</label>
+          <input class="modal-input" id="pool2-name-input" type="text" maxlength="36" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="modal-error" id="platform-modal-error"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn is-danger is-hidden" type="button" id="platform-delete-btn" data-i18n="deletePlatformBtn">删除平台</button>
+      <div class="modal-footer-right">
+        <button class="modal-btn" type="button" id="platform-cancel-btn" data-i18n="cancelBtn">取消</button>
+        <button class="modal-btn is-primary" type="button" id="platform-save-btn" data-i18n="createConfirmBtn">创建卡片</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JSON State Import / Export Modal -->
+<div class="modal-backdrop" id="json-modal" aria-hidden="true">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+    <div class="modal-header">
+      <h3 id="json-modal-title" data-i18n="jsonModalTitle">JSON 状态导入与导出</h3>
+      <button class="modal-close" type="button" id="json-modal-close" aria-label="关闭">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-hint" data-i18n="jsonModalHint">支持直接粘贴旧版或新版 weekly-pace-monitor-v2:state 的 JSON 内容，或导入本地 .json 文件。</p>
+      <div class="json-toolbar">
+        <button class="action-btn" type="button" id="json-copy-btn" data-i18n="jsonCopyBtn">复制当前 JSON</button>
+        <button class="action-btn" type="button" id="json-download-btn" data-i18n="jsonDownloadBtn">下载 .json</button>
+        <button class="action-btn" type="button" id="json-file-btn" data-i18n="jsonFileBtn">选择文件</button>
+        <input type="file" id="json-file-input" accept=".json,application/json,text/plain" hidden>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label" for="json-state-textarea" data-i18n="jsonEditorLabel">状态 JSON</label>
+        <textarea class="modal-textarea" id="json-state-textarea" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-status" id="json-modal-status"></div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-footer-right">
+        <button class="modal-btn" type="button" id="json-cancel-btn" data-i18n="closeBtn">关闭</button>
+        <button class="modal-btn is-primary" type="button" id="json-apply-btn" data-i18n="jsonApplyBtn">应用 JSON 状态</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -1362,11 +2024,13 @@
     }
   ];
 
-  /* Four providers sorted strictly alphabetically: Antigravity, Claude, Codex, Grok Bot */
-  const PROVIDER_DEFS = [
+  /* Four built-in providers sorted strictly alphabetically: Antigravity, Claude, Codex, Grok Bot */
+  const BUILTIN_PROVIDER_DEFS = [
     {
       id: "antigravity",
       name: "Antigravity",
+      isCustom: false,
+      basePreset: null,
       dualPool: true,
       sourceSiteId: "whenreset",
       pools: [
@@ -1378,6 +2042,8 @@
     {
       id: "claude",
       name: "Claude",
+      isCustom: false,
+      basePreset: null,
       dualPool: false,
       sourceSiteId: "claude-resets",
       svg: `<svg fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg>`
@@ -1385,6 +2051,8 @@
     {
       id: "codex",
       name: "Codex",
+      isCustom: false,
+      basePreset: null,
       dualPool: false,
       sourceSiteId: "codex-reset",
       svg: `<svg fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"></path></svg>`
@@ -1392,14 +2060,100 @@
     {
       id: "grokbot",
       name: "Grok Bot",
+      isCustom: false,
+      basePreset: null,
       dualPool: false,
       sourceSiteId: "whenreset",
       svg: `<svg fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M 21.675 8.364 C 22.181 9.711 22.401 11.160 22.318 12.596 C 22.240 13.947 21.893 15.281 21.305 16.500 C 19.286 20.674 14.707 23.000 10.145 22.167 C 9.064 21.970 8.015 21.599 7.049 21.073 C 6.010 20.506 5.070 19.758 4.283 18.874 C 3.438 17.927 2.772 16.824 2.325 15.636 C 1.819 14.289 1.599 12.840 1.682 11.404 C 1.760 10.053 2.107 8.719 2.695 7.500 C 4.714 3.326 9.293 1.000 13.855 1.833 C 14.936 2.030 15.985 2.401 16.951 2.927 C 17.990 3.494 18.930 4.242 19.717 5.126 C 20.562 6.073 21.228 7.177 21.675 8.364 Z M 12.012 6.137 L 12.309 6.139 L 12.599 6.198 L 12.871 6.314 L 13.114 6.485 L 13.310 6.706 L 13.490 6.943 L 13.665 7.183 L 13.838 7.423 L 14.010 7.666 L 14.178 7.911 L 14.344 8.157 L 14.509 8.405 L 14.670 8.653 L 14.830 8.903 L 14.986 9.155 L 15.124 9.418 L 15.206 9.703 L 15.222 9.998 L 15.171 10.290 L 15.052 10.562 L 14.872 10.797 L 14.641 10.982 L 14.374 11.108 L 14.083 11.168 L 13.787 11.160 L 13.500 11.086 L 13.235 10.954 L 13.003 10.767 L 12.817 10.537 L 12.659 10.287 L 12.497 10.037 L 12.334 9.790 L 12.170 9.542 L 12.003 9.296 L 11.837 9.051 L 11.667 8.807 L 11.495 8.565 L 11.322 8.323 L 11.148 8.084 L 10.978 7.839 L 10.869 7.565 L 10.839 7.271 L 10.890 6.979 L 11.016 6.712 L 11.209 6.486 L 11.449 6.312 L 11.721 6.195 Z M 16.385 4.055 L 16.653 4.082 L 16.911 4.159 L 17.157 4.272 L 17.386 4.412 L 17.600 4.576 L 17.793 4.764 L 17.972 4.967 L 18.144 5.175 L 18.313 5.386 L 18.475 5.601 L 18.633 5.818 L 18.787 6.041 L 18.934 6.267 L 19.077 6.495 L 19.214 6.728 L 19.347 6.963 L 19.474 7.200 L 19.594 7.441 L 19.685 7.696 L 19.736 7.960 L 19.734 8.229 L 19.659 8.486 L 19.488 8.692 L 19.239 8.788 L 18.971 8.769 L 18.720 8.673 L 18.494 8.528 L 18.293 8.347 L 18.119 8.141 L 17.972 7.915 L 17.846 7.677 L 17.716 7.442 L 17.582 7.206 L 17.442 6.976 L 17.298 6.748 L 17.150 6.523 L 16.997 6.300 L 16.838 6.083 L 16.676 5.868 L 16.508 5.655 L 16.336 5.449 L 16.158 5.245 L 16.001 5.026 L 15.884 4.783 L 15.837 4.519 L 15.911 4.264 L 16.121 4.101 Z"></path></svg>`
     }
   ];
 
+  const BUILTIN_IDS = BUILTIN_PROVIDER_DEFS.map(p => p.id);
+  const BUILTIN_MAP = new Map(BUILTIN_PROVIDER_DEFS.map(p => [p.id, p]));
+
+  /* Minimal geometric icons for blank custom platforms */
+  const CUSTOM_ICONS = [
+    {
+      id: "pulse",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3 12h4l2.4-6 4.2 12 2.4-6H21"></path></svg>`
+    },
+    {
+      id: "cube",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.8L20 7.4v9.2L12 21.2 4 16.6V7.4L12 2.8Z"></path><path d="M12 12l8-4.6M12 12v9.2M12 12L4 7.4"></path></svg>`
+    },
+    {
+      id: "terminal",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="4.5" width="18" height="15" rx="2.5"></rect><path d="M7.5 10l3 2.5-3 2.5M12.5 15h4"></path></svg>`
+    },
+    {
+      id: "spark",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 2c.7 4.9 4.1 8.3 9 9-4.9.7-8.3 4.1-9 9-.7-4.9-4.1-8.3-9-9 4.9-.7 8.3-4.1 9-9Z"></path></svg>`
+    },
+    {
+      id: "layers",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12 3.5L21 8.5 12 13.5 3 8.5 12 3.5Z"></path><path d="M3 12.8l9 5 9-5"></path><path d="M3 16.8l9 5 9-5"></path></svg>`
+    },
+    {
+      id: "orbit",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="3"></circle><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(-28 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(28 12 12)"></ellipse></svg>`
+    }
+  ];
+
+  function getCustomIconSvg(iconId) {
+    return (CUSTOM_ICONS.find(i => i.id === iconId) || CUSTOM_ICONS[0]).svg;
+  }
+
+  function resolveCustomProviderDef(cfg) {
+    const preset = cfg.basePreset ? BUILTIN_MAP.get(cfg.basePreset) || null : null;
+    const pools = cfg.dualPool
+      ? [
+          { id: "pool1", label: cfg.pools?.[0]?.label || "Pool 1" },
+          { id: "pool2", label: cfg.pools?.[1]?.label || "Pool 2" }
+        ]
+      : undefined;
+    return {
+      id: cfg.id,
+      name: cfg.name,
+      isCustom: true,
+      basePreset: preset ? preset.id : null,
+      iconId: cfg.iconId || "pulse",
+      dualPool: Boolean(cfg.dualPool),
+      pools,
+      sourceSiteId: preset ? preset.sourceSiteId : null,
+      svg: preset ? preset.svg : getCustomIconSvg(cfg.iconId)
+    };
+  }
+
+  function getAllProviderDefs() {
+    const map = new Map();
+    BUILTIN_PROVIDER_DEFS.forEach(def => map.set(def.id, def));
+    (appState.customProviders || []).forEach(cfg => {
+      map.set(cfg.id, resolveCustomProviderDef(cfg));
+    });
+    const out = [];
+    const seen = new Set();
+    (appState.order || []).forEach(id => {
+      const def = map.get(id);
+      if (def && !seen.has(id)) {
+        out.push(def);
+        seen.add(id);
+      }
+    });
+    map.forEach((def, id) => {
+      if (!seen.has(id)) out.push(def);
+    });
+    return out;
+  }
+
+  function getProviderDef(id) {
+    if (BUILTIN_MAP.has(id)) return BUILTIN_MAP.get(id);
+    const cfg = (appState.customProviders || []).find(c => c.id === id);
+    return cfg ? resolveCustomProviderDef(cfg) : null;
+  }
+
   function getSiteById(id) {
-    return TRACKER_SITES.find(s => s.id === id) || TRACKER_SITES[0];
+    if (!id) return null;
+    return TRACKER_SITES.find(s => s.id === id) || null;
   }
 
   function getSiteUrl(site) {
@@ -1417,7 +2171,50 @@
       trackersTitle: "外部重置监控站点",
       wakeLabel: "标签页常亮",
       settingsAria: "设置",
-      settingsTitle: "启用监控平台",
+      settingsTitle: "监控平台与排序",
+      addPlatformBtn: "新建监控平台",
+      jsonStateLabel: "JSON 状态",
+      jsonManageBtn: "导入 / 导出",
+      createPlatformTitle: "新建监控平台",
+      editPlatformTitle: "编辑自定义平台",
+      createModeLabel: "创建方式",
+      modePreset: "基于预设平台",
+      modeBlank: "纯新建平台",
+      selectPresetLabel: "选择基础平台",
+      selectIconLabel: "平台图标",
+      platformNameLabel: "平台名称",
+      platformNamePlaceholder: "例如：Codex 备用号 / Cursor",
+      dualPoolLabel: "双模型池模式",
+      dualPoolDesc: "开启后可在卡片内翻转切换 2 个独立模型池",
+      pool1Label: "模型池 1 名称",
+      pool2Label: "模型池 2 名称",
+      pool1Placeholder: "例如：主模型池 / Pool A",
+      pool2Placeholder: "例如：备用模型池 / Pool B",
+      presetSingleHint: "单模型池",
+      presetDualHint: "双模型池",
+      createConfirmBtn: "创建卡片",
+      saveChangesBtn: "保存修改",
+      cancelBtn: "取消",
+      closeBtn: "关闭",
+      deletePlatformBtn: "删除平台",
+      deleteConfirmBtn: "再次点击确认删除",
+      nameRequiredErr: "请输入平台名称",
+      poolNamesRequiredErr: "请填写两个模型池的名称",
+      editPlatformAria: "编辑自定义平台",
+      moveUpAria: "上移",
+      moveDownAria: "下移",
+      dragReorderAria: "拖拽调整顺序",
+      jsonModalTitle: "JSON 状态导入与导出",
+      jsonModalHint: "支持直接粘贴旧版或新版 weekly-pace-monitor-v2:state 的 JSON 内容，或导入本地 .json 文件。",
+      jsonCopyBtn: "复制当前 JSON",
+      jsonDownloadBtn: "下载 .json",
+      jsonFileBtn: "选择文件",
+      jsonEditorLabel: "状态 JSON",
+      jsonApplyBtn: "应用 JSON 状态",
+      jsonCopiedOk: "已复制 JSON 状态到剪贴板",
+      jsonDownloadedOk: "已导出 JSON 文件",
+      jsonAppliedOk: "已应用 JSON 状态",
+      jsonInvalidErr: "JSON 格式无效或缺少状态字段",
       weeklyWindow: "每周窗口",
       elapsed: "已过去",
       resetsIn: "距离重置还有",
@@ -1428,6 +2225,8 @@
       justResetBtn: "我刚重置",
       justResetDone: "已设为 7 天后重置",
       pasteFromBtn: (siteName) => `从 ${siteName} 粘贴状态`,
+      pasteGenericBtn: "粘贴状态",
+      pasteNoValid: "剪贴板中无有效状态",
       copyStatusBtn: "复制状态",
       copiedOk: "已复制状态",
       copiedFail: "复制失败",
@@ -1468,7 +2267,50 @@
       trackersTitle: "Reset Trackers",
       wakeLabel: "Keep Awake",
       settingsAria: "Settings",
-      settingsTitle: "Enabled Providers",
+      settingsTitle: "Platforms & Order",
+      addPlatformBtn: "New Platform",
+      jsonStateLabel: "JSON State",
+      jsonManageBtn: "Import / Export",
+      createPlatformTitle: "New Platform Card",
+      editPlatformTitle: "Edit Custom Platform",
+      createModeLabel: "Creation Mode",
+      modePreset: "From Preset",
+      modeBlank: "From Scratch",
+      selectPresetLabel: "Base Platform",
+      selectIconLabel: "Platform Icon",
+      platformNameLabel: "Platform Name",
+      platformNamePlaceholder: "e.g. Codex Alt / Cursor",
+      dualPoolLabel: "Dual Model Pools",
+      dualPoolDesc: "Flip the card to track 2 independent model pools",
+      pool1Label: "Pool 1 Name",
+      pool2Label: "Pool 2 Name",
+      pool1Placeholder: "e.g. Primary Pool / Pool A",
+      pool2Placeholder: "e.g. Secondary Pool / Pool B",
+      presetSingleHint: "1 Pool",
+      presetDualHint: "2 Pools",
+      createConfirmBtn: "Create Card",
+      saveChangesBtn: "Save Changes",
+      cancelBtn: "Cancel",
+      closeBtn: "Close",
+      deletePlatformBtn: "Delete",
+      deleteConfirmBtn: "Click again to delete",
+      nameRequiredErr: "Please enter a platform name",
+      poolNamesRequiredErr: "Please enter names for both pools",
+      editPlatformAria: "Edit custom platform",
+      moveUpAria: "Move up",
+      moveDownAria: "Move down",
+      dragReorderAria: "Drag to reorder",
+      jsonModalTitle: "Import / Export JSON State",
+      jsonModalHint: "Paste legacy or current weekly-pace-monitor-v2:state JSON, or load a local .json file.",
+      jsonCopyBtn: "Copy JSON",
+      jsonDownloadBtn: "Download .json",
+      jsonFileBtn: "Load File",
+      jsonEditorLabel: "State JSON",
+      jsonApplyBtn: "Apply JSON State",
+      jsonCopiedOk: "JSON state copied to clipboard",
+      jsonDownloadedOk: "Exported JSON file",
+      jsonAppliedOk: "JSON state applied",
+      jsonInvalidErr: "Invalid JSON format or unrecognized state",
       weeklyWindow: "Weekly Window",
       elapsed: "Elapsed",
       resetsIn: "Resets in",
@@ -1479,6 +2321,8 @@
       justResetBtn: "Just Reset",
       justResetDone: "Anchored to 7 days from now",
       pasteFromBtn: (siteName) => `Paste from ${siteName}`,
+      pasteGenericBtn: "Paste Status",
+      pasteNoValid: "No valid status found in clipboard",
       copyStatusBtn: "Copy Status",
       copiedOk: "Status copied",
       copiedFail: "Copy failed",
@@ -1661,7 +2505,12 @@
 
     return {
       setChecked(val, animate = false) {
-        checked = Boolean(val);
+        const next = Boolean(val);
+        if (next === checked && !rafId) {
+          paintInstant(checked);
+          return;
+        }
+        checked = next;
         if (animate) animateTo(checked);
         else {
           if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
@@ -1688,11 +2537,13 @@
     };
   }
 
-  function loadAppState() {
-    const defaults = {
+  function createDefaultState() {
+    return {
       lang: "zh",
-      enabled: PROVIDER_DEFS.map(p => p.id),
+      order: BUILTIN_IDS.slice(),
+      enabled: BUILTIN_IDS.slice(),
       wakeLockPreferred: false,
+      customProviders: [],
       providers: {
         antigravity: {
           activePool: "gemini",
@@ -1706,38 +2557,132 @@
         grokbot: { nextReset: null, usage: 0 }
       }
     };
+  }
 
+  function sanitizeCustomProvider(raw, usedIds) {
+    if (!raw || typeof raw !== "object") return null;
+    const rawName = typeof raw.name === "string" ? raw.name.trim().slice(0, 40) : "";
+    if (!rawName) return null;
+    let id = typeof raw.id === "string" ? raw.id.trim().replace(/[^a-zA-Z0-9_-]/g, "") : "";
+    if (!id || BUILTIN_MAP.has(id) || usedIds.has(id)) {
+      id = `custom_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+    usedIds.add(id);
+
+    const basePreset = typeof raw.basePreset === "string" && BUILTIN_MAP.has(raw.basePreset)
+      ? raw.basePreset
+      : null;
+    const iconId = typeof raw.iconId === "string" && CUSTOM_ICONS.some(i => i.id === raw.iconId)
+      ? raw.iconId
+      : "pulse";
+    const dualPool = Boolean(raw.dualPool);
+    const p1Raw = typeof raw.pools?.[0]?.label === "string" ? raw.pools[0].label.trim().slice(0, 36) : "";
+    const p2Raw = typeof raw.pools?.[1]?.label === "string" ? raw.pools[1].label.trim().slice(0, 36) : "";
+    const defaultPools = basePreset === "antigravity"
+      ? ["Gemini Models", "Claude and GPT Models"]
+      : ["Pool 1", "Pool 2"];
+
+    return {
+      id,
+      name: rawName,
+      basePreset,
+      iconId,
+      dualPool,
+      pools: [
+        { id: "pool1", label: p1Raw || defaultPools[0] },
+        { id: "pool2", label: p2Raw || defaultPools[1] }
+      ]
+    };
+  }
+
+  function sanitizeAppState(rawInput) {
+    let parsed = rawInput;
+    if (parsed && typeof parsed === "object" && STORAGE_KEY in parsed) {
+      const inner = parsed[STORAGE_KEY];
+      parsed = typeof inner === "string" ? JSON.parse(inner) : inner;
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Invalid state root");
+    }
+
+    const defaults = createDefaultState();
+    const lang = parsed.lang === "en" ? "en" : "zh";
+    const usedIds = new Set(BUILTIN_IDS);
+    const customProviders = Array.isArray(parsed.customProviders)
+      ? parsed.customProviders.map(c => sanitizeCustomProvider(c, usedIds)).filter(Boolean)
+      : [];
+
+    const allValidIds = [...BUILTIN_IDS, ...customProviders.map(c => c.id)];
+    const validSet = new Set(allValidIds);
+
+    let order = [];
+    if (Array.isArray(parsed.order)) {
+      parsed.order.forEach(id => {
+        if (validSet.has(id) && !order.includes(id)) order.push(id);
+      });
+    }
+    allValidIds.forEach(id => {
+      if (!order.includes(id)) order.push(id);
+    });
+
+    let enabled = Array.isArray(parsed.enabled)
+      ? parsed.enabled.filter(id => validSet.has(id))
+      : defaults.enabled.slice();
+    if (!enabled.length) enabled = [order[0] || "antigravity"];
+    enabled = order.filter(id => enabled.includes(id));
+
+    const agRaw = parsed.providers?.antigravity;
+    const activeAgPool = agRaw?.activePool === "thirdparty" ? "thirdparty" : "gemini";
+    const providers = {
+      antigravity: {
+        activePool: activeAgPool,
+        pools: {
+          gemini: sanitizeSlot(agRaw?.pools?.gemini, null, 0),
+          thirdparty: sanitizeSlot(agRaw?.pools?.thirdparty, null, 0)
+        }
+      },
+      claude: sanitizeSlot(parsed.providers?.claude, null, 0),
+      codex: sanitizeSlot(parsed.providers?.codex, defaults.providers.codex.nextReset, 2),
+      grokbot: sanitizeSlot(parsed.providers?.grokbot, null, 0)
+    };
+
+    customProviders.forEach(cfg => {
+      const rawStore = parsed.providers?.[cfg.id];
+      if (cfg.dualPool) {
+        const rawP1 = rawStore?.pools?.pool1 || rawStore?.pools?.gemini || (!rawStore?.pools ? rawStore : null);
+        const rawP2 = rawStore?.pools?.pool2 || rawStore?.pools?.thirdparty || null;
+        const activePool = rawStore?.activePool === "pool2" || rawStore?.activePool === "thirdparty" ? "pool2" : "pool1";
+        providers[cfg.id] = {
+          activePool,
+          pools: {
+            pool1: sanitizeSlot(rawP1, null, 0),
+            pool2: sanitizeSlot(rawP2, null, 0)
+          }
+        };
+      } else {
+        const rawSingle = rawStore?.pools
+          ? (rawStore.pools[rawStore.activePool] || rawStore.pools.pool1 || rawStore.pools.gemini)
+          : rawStore;
+        providers[cfg.id] = sanitizeSlot(rawSingle, null, 0);
+      }
+    });
+
+    return {
+      lang,
+      order,
+      enabled,
+      wakeLockPreferred: Boolean(parsed.wakeLockPreferred),
+      customProviders,
+      providers
+    };
+  }
+
+  function loadAppState() {
+    const defaults = createDefaultState();
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        const lang = parsed.lang === "en" ? "en" : "zh";
-        const validIds = new Set(PROVIDER_DEFS.map(p => p.id));
-        let enabled = Array.isArray(parsed.enabled)
-          ? parsed.enabled.filter(id => validIds.has(id))
-          : defaults.enabled.slice();
-        if (!enabled.length) enabled = ["antigravity"];
-        enabled = PROVIDER_DEFS.map(p => p.id).filter(id => enabled.includes(id));
-
-        const agRaw = parsed.providers?.antigravity;
-        const activePool = agRaw?.activePool === "thirdparty" ? "thirdparty" : "gemini";
-        return {
-          lang,
-          enabled,
-          wakeLockPreferred: Boolean(parsed.wakeLockPreferred),
-          providers: {
-            antigravity: {
-              activePool,
-              pools: {
-                gemini: sanitizeSlot(agRaw?.pools?.gemini, null, 0),
-                thirdparty: sanitizeSlot(agRaw?.pools?.thirdparty, null, 0)
-              }
-            },
-            claude: sanitizeSlot(parsed.providers?.claude, null, 0),
-            codex: sanitizeSlot(parsed.providers?.codex, defaults.providers.codex.nextReset, 2),
-            grokbot: sanitizeSlot(parsed.providers?.grokbot, null, 0)
-          }
-        };
+        return sanitizeAppState(JSON.parse(raw));
       }
 
       const legacyAg = localStorage.getItem(LEGACY_PREFIX + "antigravity");
@@ -1749,7 +2694,7 @@
     return defaults;
   }
 
-  const appState = loadAppState();
+  let appState = loadAppState();
   function saveAppState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {}
   }
@@ -1999,74 +2944,266 @@
     return { nextReset, usage };
   }
 
-  /* Masked Input Helpers */
-  function formatDateMaskDigits(digits) {
-    const d = digits.slice(0, 12);
-    let out = d.slice(0, 4);
-    if (d.length >= 4) out += "-";
-    if (d.length > 4) out += d.slice(4, 6);
-    if (d.length >= 6) out += "-";
-    if (d.length > 6) out += d.slice(6, 8);
-    if (d.length >= 8) out += " ";
-    if (d.length > 8) out += d.slice(8, 10);
-    if (d.length >= 10) out += ":";
-    if (d.length > 10) out += d.slice(10, 12);
-    return out;
-  }
-
-  function formatRelativeMaskDigits(digits) {
-    const d = digits.slice(0, 5);
-    if (!d.length) return "";
-    let out = d.slice(0, 1) + "d";
-    if (d.length > 1) out += " " + d.slice(1, 3);
-    if (d.length >= 3) out += "h";
-    if (d.length > 3) out += " " + d.slice(3, 5);
-    if (d.length >= 5) out += "m";
-    return out;
-  }
+  /* Zero-Drift Slot-Based Masked Input Engine */
+  const DATE_DIGIT_INDICES = [0, 1, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15];
+  const REL_DIGIT_INDICES = [0, 3, 4, 7, 8];
 
   function escapeHtml(str) {
-    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
-  function syncMaskGhost(ghostEl, value, template) {
-    const rest = template.slice(value.length);
-    ghostEl.innerHTML = `<span class="mask-typed">${escapeHtml(value)}</span><span class="mask-rest">${escapeHtml(rest)}</span>`;
-  }
+  function createSlotMaskController(input, ghostEl, template, digitIndices, { onComplete, onCommit, onEmptyBlur }) {
+    const slotCount = digitIndices.length;
+    const posToSlot = new Map(digitIndices.map((pos, idx) => [pos, idx]));
+    const slots = new Array(slotCount).fill(null);
 
-  function bindMaskedInput(input, ghostEl, template, formatter, maxDigits, onComplete, onCommit) {
+    function lastFilledIndex() {
+      for (let i = slotCount - 1; i >= 0; i--) {
+        if (slots[i] !== null) return i;
+      }
+      return -1;
+    }
+
+    function isComplete() {
+      for (let i = 0; i < slotCount; i++) {
+        if (slots[i] === null) return false;
+      }
+      return true;
+    }
+
+    function nextSlotAtOrAfter(charPos) {
+      for (let i = 0; i < slotCount; i++) {
+        if (digitIndices[i] >= charPos) return i;
+      }
+      return -1;
+    }
+
+    function prevSlotBefore(charPos) {
+      for (let i = slotCount - 1; i >= 0; i--) {
+        if (digitIndices[i] < charPos) return i;
+      }
+      return -1;
+    }
+
+    function clearRange(selStart, selEnd) {
+      let cleared = false;
+      for (let i = 0; i < slotCount; i++) {
+        if (digitIndices[i] >= selStart && digitIndices[i] < selEnd) {
+          slots[i] = null;
+          cleared = true;
+        }
+      }
+      return cleared;
+    }
+
+    function caretAfterSlot(slotIdx) {
+      if (slotIdx < 0) return 0;
+      if (slotIdx + 1 >= slotCount) return template.length;
+      const nextIdx = slotIdx + 1;
+      const hasRightContent = lastFilledIndex() >= nextIdx;
+      return hasRightContent ? digitIndices[nextIdx] : digitIndices[slotIdx] + 1;
+    }
+
+    function render(caretPos) {
+      const lastIdx = lastFilledIndex();
+      let val = "";
+      let ghostHtml = "";
+
+      if (lastIdx === -1) {
+        ghostHtml = `<span class="mask-rest">${escapeHtml(template)}</span>`;
+      } else {
+        const endCharPos = lastIdx === slotCount - 1 ? template.length : digitIndices[lastIdx] + 1;
+        for (let p = 0; p < endCharPos; p++) {
+          const k = posToSlot.get(p);
+          if (k !== undefined) {
+            if (slots[k] !== null) {
+              val += slots[k];
+              ghostHtml += `<span class="mask-typed">${escapeHtml(slots[k])}</span>`;
+            } else {
+              val += " ";
+              ghostHtml += `<span class="mask-rest">${escapeHtml(template[p])}</span>`;
+            }
+          } else {
+            val += template[p];
+            ghostHtml += `<span class="mask-typed">${escapeHtml(template[p])}</span>`;
+          }
+        }
+        if (endCharPos < template.length) {
+          ghostHtml += `<span class="mask-rest">${escapeHtml(template.slice(endCharPos))}</span>`;
+        }
+      }
+
+      input.value = val;
+      ghostEl.innerHTML = ghostHtml;
+      ghostEl.scrollLeft = input.scrollLeft;
+
+      if (caretPos !== undefined && document.activeElement === input) {
+        const safe = clamp(caretPos, 0, val.length);
+        try { input.setSelectionRange(safe, safe); } catch (_) {}
+      }
+    }
+
+    function setValue(str) {
+      const text = typeof str === "string" ? str : "";
+      slots.fill(null);
+      if (text.length === template.length) {
+        let matchedStructured = false;
+        for (let i = 0; i < slotCount; i++) {
+          const ch = text[digitIndices[i]];
+          if (ch && /\d/.test(ch)) {
+            slots[i] = ch;
+            matchedStructured = true;
+          }
+        }
+        if (!matchedStructured) {
+          const digits = text.replace(/\D/g, "").slice(0, slotCount);
+          for (let i = 0; i < digits.length; i++) slots[i] = digits[i];
+        }
+      } else {
+        const digits = text.replace(/\D/g, "").slice(0, slotCount);
+        for (let i = 0; i < digits.length; i++) slots[i] = digits[i];
+      }
+      render();
+    }
+
     input.addEventListener("keydown", e => {
-      if (e.key === "Enter") { onCommit(); input.blur(); return; }
-      if (e.key !== "Backspace") return;
-      const start = input.selectionStart, end = input.selectionEnd;
-      if (start === null || start !== end || start === 0) return;
-      if (!/\d/.test(input.value[start - 1])) {
+      if (e.isComposing) return;
+      if (e.key === "Enter") {
         e.preventDefault();
-        const combined = (input.value.slice(0, start).replace(/\D/g, "").slice(0, -1) + input.value.slice(end).replace(/\D/g, "")).slice(0, maxDigits);
-        input.value = combined.length ? formatter(combined) : "";
-        syncMaskGhost(ghostEl, input.value, template);
+        onCommit();
+        input.blur();
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Shift", "Escape"].includes(e.key)) {
+        return;
+      }
+
+      const selStart = input.selectionStart ?? 0;
+      const selEnd = input.selectionEnd ?? selStart;
+
+      if (/^\d$/.test(e.key)) {
+        e.preventDefault();
+        if (selEnd > selStart) clearRange(selStart, selEnd);
+        const k = nextSlotAtOrAfter(selStart);
+        if (k === -1) return;
+        slots[k] = e.key;
         input.classList.remove("invalid");
+        render(caretAfterSlot(k));
+        if (isComplete()) onComplete();
+        return;
+      }
+
+      if (e.key === "Backspace") {
+        e.preventDefault();
+        input.classList.remove("invalid");
+        if (selEnd > selStart) {
+          clearRange(selStart, selEnd);
+          const firstSlot = nextSlotAtOrAfter(selStart);
+          render(firstSlot !== -1 ? digitIndices[firstSlot] : selStart);
+          return;
+        }
+        const k = prevSlotBefore(selStart);
+        if (k !== -1) {
+          slots[k] = null;
+          render(digitIndices[k]);
+        }
+        return;
+      }
+
+      if (e.key === "Delete") {
+        e.preventDefault();
+        input.classList.remove("invalid");
+        if (selEnd > selStart) {
+          clearRange(selStart, selEnd);
+          const firstSlot = nextSlotAtOrAfter(selStart);
+          render(firstSlot !== -1 ? digitIndices[firstSlot] : selStart);
+          return;
+        }
+        const k = nextSlotAtOrAfter(selStart);
+        if (k !== -1) {
+          slots[k] = null;
+          render(digitIndices[k]);
+        }
+        return;
+      }
+
+      if (e.key.length === 1) {
+        e.preventDefault();
       }
     });
-    input.addEventListener("input", () => {
-      const digits = input.value.replace(/\D/g, "").slice(0, maxDigits);
-      const formatted = digits.length ? formatter(digits) : "";
-      if (input.value !== formatted) input.value = formatted;
-      syncMaskGhost(ghostEl, input.value, template);
+
+    input.addEventListener("paste", e => {
+      e.preventDefault();
+      const raw = e.clipboardData?.getData("text") || "";
+      const digits = raw.replace(/\D/g, "").slice(0, slotCount);
+      if (!digits) return;
+      const selStart = input.selectionStart ?? 0;
+      const selEnd = input.selectionEnd ?? selStart;
+      let lastWritten = -1;
+
+      if (selEnd - selStart === input.value.length || digits.length >= slotCount || lastFilledIndex() === -1) {
+        slots.fill(null);
+        for (let i = 0; i < digits.length && i < slotCount; i++) {
+          slots[i] = digits[i];
+          lastWritten = i;
+        }
+      } else {
+        if (selEnd > selStart) clearRange(selStart, selEnd);
+        let k = nextSlotAtOrAfter(selStart);
+        for (let i = 0; i < digits.length && k !== -1 && k < slotCount; i++, k++) {
+          slots[k] = digits[i];
+          lastWritten = k;
+        }
+      }
       input.classList.remove("invalid");
-      if (digits.length === maxDigits) onComplete();
+      render(lastWritten !== -1 ? caretAfterSlot(lastWritten) : selStart);
+      if (isComplete()) onComplete();
     });
+
+    // Fallback for mobile virtual keyboards / IME / autofill
+    input.addEventListener("input", () => {
+      const digits = input.value.replace(/\D/g, "").slice(0, slotCount);
+      slots.fill(null);
+      for (let i = 0; i < digits.length; i++) slots[i] = digits[i];
+      input.classList.remove("invalid");
+      render(digits.length ? caretAfterSlot(digits.length - 1) : 0);
+      if (isComplete()) onComplete();
+    });
+
+    input.addEventListener("scroll", () => {
+      ghostEl.scrollLeft = input.scrollLeft;
+    });
+
     input.addEventListener("blur", () => {
-      if (input.value.trim()) onCommit();
-      else input.classList.remove("invalid");
+      if (lastFilledIndex() !== -1) onCommit();
+      else {
+        input.classList.remove("invalid");
+        if (onEmptyBlur) onEmptyBlur();
+      }
     });
+
+    render();
+    return {
+      setValue,
+      getSlots: () => slots.slice(),
+      isEmpty: () => lastFilledIndex() === -1,
+      isComplete
+    };
   }
 
   /* Build Provider Card DOM */
   function buildPanelMarkup(def) {
-    const idPrefix = def.id;
+    const idPrefix = escapeHtml(def.id);
+    const safeName = escapeHtml(def.name);
     const site = getSiteById(def.sourceSiteId);
-    const dualHeaderHtml = def.dualPool ? `<span class="pool-tag" data-role="pool-tag">Gemini Models</span>` : "";
+    const firstPoolLabel = def.dualPool ? escapeHtml(def.pools[0].label) : "";
+    const dualHeaderHtml = def.dualPool ? `<span class="pool-tag" data-role="pool-tag">${firstPoolLabel}</span>` : "";
     const changeBtnHtml = def.dualPool
       ? `<button class="pool-switch-btn" type="button" data-role="pool-switch">
            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2076,19 +3213,30 @@
            <span data-i18n="changePoolBtn">切换模型池</span>
          </button>`
       : "";
+    const editBtnHtml = def.isCustom
+      ? `<button class="card-edit-btn" type="button" data-role="card-edit" aria-label="${escapeHtml(t().editPlatformAria)}" title="${escapeHtml(t().editPlatformAria)}">
+           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+             <path d="M11.4 2.6l2 2-7.6 7.6-2.6.6.6-2.6 7.6-7.6Z"></path>
+           </svg>
+         </button>`
+      : "";
+    const headActionsHtml = (changeBtnHtml || editBtnHtml)
+      ? `<div class="panel-head-actions">${changeBtnHtml}${editBtnHtml}</div>`
+      : "";
+    const pasteText = site ? t().pasteFromBtn(site.name) : t().pasteGenericBtn;
 
     return `
-      <article class="panel" data-provider="${def.id}" id="panel-${def.id}">
+      <article class="panel" data-provider="${idPrefix}" id="panel-${idPrefix}">
         <div class="panel-card">
           <div class="panel-head">
             <div class="provider">
               <div class="provider-mark" aria-hidden="true">${def.svg}</div>
               <div class="provider-title-wrap">
-                <h2>${def.name}</h2>
+                <h2 data-role="provider-title">${safeName}</h2>
                 ${dualHeaderHtml}
               </div>
             </div>
-            ${changeBtnHtml}
+            ${headActionsHtml}
           </div>
 
           <section class="window-section">
@@ -2118,7 +3266,7 @@
                     <label for="${idPrefix}-date" data-i18n="nextResetLabel">下次重置 · 日期与时间</label>
                     <div class="mask-field">
                       <div class="mask-ghost" data-role="date-ghost" aria-hidden="true"></div>
-                      <input id="${idPrefix}-date" data-role="date" type="text" inputmode="numeric" autocomplete="off" maxlength="16">
+                      <input id="${idPrefix}-date" data-role="date" type="text" inputmode="numeric" autocomplete="off">
                     </div>
                     <div class="field-hint" data-role="date-hint"></div>
                   </div>
@@ -2126,7 +3274,7 @@
                     <label for="${idPrefix}-relative" data-i18n="relativeLabel">相对倒计时</label>
                     <div class="mask-field">
                       <div class="mask-ghost" data-role="relative-ghost" aria-hidden="true"></div>
-                      <input id="${idPrefix}-relative" data-role="relative" type="text" inputmode="numeric" autocomplete="off" maxlength="10">
+                      <input id="${idPrefix}-relative" data-role="relative" type="text" inputmode="numeric" autocomplete="off">
                     </div>
                     <div class="field-hint" data-role="relative-hint"></div>
                   </div>
@@ -2144,7 +3292,7 @@
                       <rect x="4" y="3.5" width="8.5" height="10.5" rx="1.2"></rect>
                       <path d="M6 3.5V2.8A.8.8 0 0 1 6.8 2h2.9a.8.8 0 0 1 .8.8v.7"></path>
                     </svg>
-                    <span data-role="paste-label">从 ${site.name} 粘贴状态</span>
+                    <span data-role="paste-label">${escapeHtml(pasteText)}</span>
                   </button>
                   <button class="action-btn" type="button" data-role="copy-status">
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2165,7 +3313,7 @@
               <div class="usage-value"><span data-role="usage-value">0</span><small>%</small></div>
             </div>
             <div class="slider-wrap">
-              <div class="motion-slider" data-role="slider" data-phase="idle" role="slider" tabindex="0" aria-label="${def.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="motion-slider" data-role="slider" data-phase="idle" role="slider" tabindex="0" aria-label="${safeName}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <div class="rail">
                   <div class="rail-fill" data-role="rail-fill"></div>
                   <div class="rail-balance-mark is-hidden" data-role="balance-mark"></div>
@@ -2211,11 +3359,14 @@
   }
 
   function getActiveSlot(def) {
+    const store = appState.providers[def.id];
     if (def.dualPool) {
-      const store = appState.providers[def.id];
-      return store.pools[store.activePool];
+      const firstId = def.pools[0].id;
+      const activeId = store.pools && store.pools[store.activePool] ? store.activePool : firstId;
+      store.activePool = activeId;
+      return store.pools[activeId];
     }
-    return appState.providers[def.id];
+    return store;
   }
 
   function createPanelController(def, panel) {
@@ -2239,8 +3390,10 @@
       pointerVelocity: 0,
       flipping: false,
       feedbackTimer: 0,
+      ro: null,
       poolTag: $("pool-tag"),
       poolSwitch: $("pool-switch"),
+      cardEditBtn: $("card-edit"),
       settingsSection: $("settings-section"),
       settingsToggle: $("settings-toggle"),
       dateInput: $("date"),
@@ -2278,8 +3431,8 @@
       s.windowBar.appendChild(document.createElement("span"));
     }
 
-    syncInputsFromSlot(s, Date.now());
     attachPanelEvents(s);
+    syncInputsFromSlot(s, Date.now());
     updatePanel(s, Date.now());
     renderSliderGeometry(s, s.currentVisual, Date.now());
 
@@ -2287,25 +3440,35 @@
       if (!s.flipping) renderSliderGeometry(s, s.currentVisual, Date.now());
     });
     ro.observe(s.slider);
+    s.ro = ro;
 
     return s;
   }
 
-  function syncInputsFromSlot(s, now) {
+  function destroyPanelController(s) {
+    if (!s) return;
+    if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; }
+    if (s.feedbackTimer) { clearTimeout(s.feedbackTimer); s.feedbackTimer = 0; }
+    if (s.ro) { s.ro.disconnect(); s.ro = null; }
+    if (s.panel && s.panel.parentNode) s.panel.remove();
+  }
+
+  function syncInputsFromSlot(s, now, { skipDate = false, skipRelative = false } = {}) {
     const slot = getActiveSlot(s.def);
-    if (slot.nextReset) {
-      s.dateInput.value = formatDateInput(new Date(slot.nextReset));
-      s.relativeInput.value = formatRelative(slot.nextReset - now);
-    } else {
-      s.dateInput.value = "";
-      s.relativeInput.value = "";
+    if (!skipDate) {
+      const dateStr = slot.nextReset ? formatDateInput(new Date(slot.nextReset)) : "";
+      if (s.dateMask) s.dateMask.setValue(dateStr);
+      else s.dateInput.value = dateStr;
+      s.dateInput.classList.remove("invalid");
+      s.dateHint.textContent = "";
     }
-    s.dateInput.classList.remove("invalid");
-    s.relativeInput.classList.remove("invalid");
-    s.dateHint.textContent = "";
-    s.relativeHint.textContent = "";
-    syncMaskGhost(s.dateGhost, s.dateInput.value, DATE_MASK_TEMPLATE);
-    syncMaskGhost(s.relativeGhost, s.relativeInput.value, REL_MASK_TEMPLATE);
+    if (!skipRelative) {
+      const relStr = slot.nextReset ? formatRelative(slot.nextReset - now) : "";
+      if (s.relativeMask) s.relativeMask.setValue(relStr);
+      else s.relativeInput.value = relStr;
+      s.relativeInput.classList.remove("invalid");
+      s.relativeHint.textContent = "";
+    }
   }
 
   function showActionFeedback(s, msg, kind = "ok") {
@@ -2358,12 +3521,15 @@
       s.settingsToggle.setAttribute("aria-expanded", String(open));
     });
 
-    /* True 3D Page Flip for Antigravity Dual Pool (zero slider drift at extremes) */
+    /* True 3D Page Flip for Dual Pool (built-in Antigravity & custom 2-pool cards) */
     if (s.poolSwitch) {
       s.poolSwitch.addEventListener("click", () => {
         if (s.flipping) return;
         const store = appState.providers[s.key];
-        const nextPool = store.activePool === "gemini" ? "thirdparty" : "gemini";
+        const pools = s.def.pools || [];
+        if (pools.length < 2) return;
+        const curIdx = pools.findIndex(p => p.id === store.activePool);
+        const nextPool = pools[(curIdx + 1 + pools.length) % pools.length].id;
         const swapPoolData = () => {
           store.activePool = nextPool;
           const slot = getActiveSlot(s.def);
@@ -2396,13 +3562,27 @@
       });
     }
 
-    bindMaskedInput(
-      s.dateInput, s.dateGhost, DATE_MASK_TEMPLATE, formatDateMaskDigits, 12,
-      () => applyDateInput(s), () => applyDateInput(s)
+    if (s.cardEditBtn) {
+      s.cardEditBtn.addEventListener("click", () => {
+        openPlatformModal("edit", s.key);
+      });
+    }
+
+    s.dateMask = createSlotMaskController(
+      s.dateInput, s.dateGhost, DATE_MASK_TEMPLATE, DATE_DIGIT_INDICES,
+      {
+        onComplete: () => applyDateInput(s, { fromTyping: true }),
+        onCommit: () => applyDateInput(s, { fromTyping: false }),
+        onEmptyBlur: () => { s.dateHint.textContent = ""; }
+      }
     );
-    bindMaskedInput(
-      s.relativeInput, s.relativeGhost, REL_MASK_TEMPLATE, formatRelativeMaskDigits, 5,
-      () => applyRelativeInput(s), () => applyRelativeInput(s)
+    s.relativeMask = createSlotMaskController(
+      s.relativeInput, s.relativeGhost, REL_MASK_TEMPLATE, REL_DIGIT_INDICES,
+      {
+        onComplete: () => applyRelativeInput(s, { fromTyping: true }),
+        onCommit: () => applyRelativeInput(s, { fromTyping: false }),
+        onEmptyBlur: () => { s.relativeHint.textContent = ""; }
+      }
     );
 
     // Just Reset
@@ -2426,10 +3606,9 @@
       showActionFeedback(s, t().justResetDone, "ok");
     });
 
-    // Paste from [Site]: valid clipboard -> paste directly; invalid/unavailable -> open source site in new tab
+    // Paste from [Site] (or generic clipboard paste for pure custom platforms)
     s.pasteBtn.addEventListener("click", async () => {
       const site = getSiteById(s.def.sourceSiteId);
-      const url = getSiteUrl(site);
       let pasted = false;
       if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
         try {
@@ -2442,8 +3621,12 @@
         }
       }
       if (!pasted) {
-        window.open(url, "_blank", "noopener,noreferrer");
-        showActionFeedback(s, t().pasteRedirected(site.name), "ok");
+        if (site) {
+          window.open(getSiteUrl(site), "_blank", "noopener,noreferrer");
+          showActionFeedback(s, t().pasteRedirected(site.name), "ok");
+        } else {
+          showActionFeedback(s, t().pasteNoValid, "error");
+        }
       }
     });
 
@@ -2473,7 +3656,7 @@
     attachSlider(s);
   }
 
-  function applyDateInput(s) {
+  function applyDateInput(s, { fromTyping = false } = {}) {
     const value = s.dateInput.value.trim();
     if (!value) { s.dateHint.textContent = ""; return; }
     const date = parseLocalDateTime(value);
@@ -2490,16 +3673,32 @@
     const now = Date.now();
     const slot = getActiveSlot(s.def);
     slot.nextReset = date.getTime();
-    syncInputsFromSlot(s, now);
+    s.dateInput.classList.remove("invalid");
+    s.dateHint.textContent = "";
+    syncInputsFromSlot(s, now, { skipDate: fromTyping, skipRelative: false });
     saveAppState();
     updatePanel(s, now);
     renderSliderGeometry(s, s.currentVisual, now);
   }
 
-  function applyRelativeInput(s) {
-    const value = s.relativeInput.value.trim();
-    if (!value) { s.relativeHint.textContent = ""; return; }
-    const delta = parseRelative(value);
+  function applyRelativeInput(s, { fromTyping = false } = {}) {
+    if (s.relativeMask && s.relativeMask.isEmpty()) {
+      s.relativeHint.textContent = "";
+      return;
+    }
+    let candidate = s.relativeInput.value.trim();
+    if (!fromTyping && s.relativeMask) {
+      const sl = s.relativeMask.getSlots();
+      if (sl[0] !== null) {
+        const d = sl[0];
+        const h1 = sl[1] ?? "0";
+        const h2 = sl[2] ?? "0";
+        const m1 = sl[3] ?? "0";
+        const m2 = sl[4] ?? "0";
+        candidate = `${d}d ${h1}${h2}h ${m1}${m2}m`;
+      }
+    }
+    const delta = parseRelative(candidate);
     if (!delta) {
       s.relativeInput.classList.add("invalid");
       s.relativeHint.textContent = t().invalidRelative;
@@ -2508,7 +3707,9 @@
     const now = Date.now();
     const slot = getActiveSlot(s.def);
     slot.nextReset = now + delta;
-    syncInputsFromSlot(s, now);
+    s.relativeInput.classList.remove("invalid");
+    s.relativeHint.textContent = "";
+    syncInputsFromSlot(s, now, { skipDate: false, skipRelative: fromTyping });
     saveAppState();
     updatePanel(s, now);
     renderSliderGeometry(s, s.currentVisual, now);
@@ -2850,13 +4051,83 @@
     renderSliderGeometry(s, s.currentVisual, now);
   }
 
-  /* Mount Panels */
+  /* Dynamic Panel Mounting, Reordering & Lifecycle */
   const shellEl = document.getElementById("shell");
   const panelsEl = document.getElementById("panels");
-  panelsEl.innerHTML = PROVIDER_DEFS.map(buildPanelMarkup).join("");
-  const controllers = PROVIDER_DEFS.map(def =>
-    createPanelController(def, document.getElementById(`panel-${def.id}`))
-  );
+  const controllerMap = new Map();
+  let controllers = [];
+
+  function mountSinglePanel(def) {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = buildPanelMarkup(def).trim();
+    const panel = wrap.firstElementChild;
+    panelsEl.appendChild(panel);
+    const ctrl = createPanelController(def, panel);
+    controllerMap.set(def.id, ctrl);
+    return ctrl;
+  }
+
+  function rebuildAllPanels() {
+    controllers.forEach(destroyPanelController);
+    controllerMap.clear();
+    controllers = [];
+    panelsEl.innerHTML = "";
+    const defs = getAllProviderDefs();
+    defs.forEach(def => {
+      controllers.push(mountSinglePanel(def));
+    });
+  }
+
+  function syncPanelsOrder() {
+    const defs = getAllProviderDefs();
+    const nextControllers = [];
+    defs.forEach(def => {
+      let ctrl = controllerMap.get(def.id);
+      if (!ctrl) {
+        ctrl = mountSinglePanel(def);
+      } else {
+        panelsEl.appendChild(ctrl.panel);
+      }
+      nextControllers.push(ctrl);
+    });
+    controllers = nextControllers;
+    appState.enabled = appState.order.filter(id => appState.enabled.includes(id));
+  }
+
+  function remountSinglePanel(id) {
+    const def = getProviderDef(id);
+    if (!def) return;
+    const oldCtrl = controllerMap.get(id);
+    const wasOpen = oldCtrl?.settingsSection?.dataset.open === "true";
+    const nextSibling = oldCtrl?.panel?.nextSibling || null;
+    if (oldCtrl) {
+      destroyPanelController(oldCtrl);
+      controllerMap.delete(id);
+    }
+    const wrap = document.createElement("div");
+    wrap.innerHTML = buildPanelMarkup(def).trim();
+    const panel = wrap.firstElementChild;
+    if (nextSibling) panelsEl.insertBefore(panel, nextSibling);
+    else panelsEl.appendChild(panel);
+    const newCtrl = createPanelController(def, panel);
+    if (wasOpen) {
+      newCtrl.settingsSection.dataset.open = "true";
+      newCtrl.settingsToggle.setAttribute("aria-expanded", "true");
+    }
+    controllerMap.set(id, newCtrl);
+    syncPanelsOrder();
+  }
+
+  function removePanel(id) {
+    const oldCtrl = controllerMap.get(id);
+    if (oldCtrl) {
+      destroyPanelController(oldCtrl);
+      controllerMap.delete(id);
+    }
+    controllers = controllers.filter(c => c.key !== id);
+  }
+
+  rebuildAllPanels();
 
   /* Render Tracker Links (ZH/EN aware) */
   const trackerLinksListEl = document.getElementById("tracker-links-list");
@@ -2876,27 +4147,150 @@
     }).join("");
   }
 
-  /* Global Settings: Liquid Toggles for Providers + Wake Lock */
+  /* Global Settings: Reorderable Providers + Liquid Toggles + Custom Platform Actions */
   const providerTogglesEl = document.getElementById("provider-toggles");
   const providerToggleHandles = new Map();
+  let draggingProviderId = null;
+
+  function moveProviderToIndex(id, targetIdx) {
+    const order = appState.order.slice();
+    const fromIdx = order.indexOf(id);
+    if (fromIdx === -1) return;
+    const clampedIdx = clamp(targetIdx, 0, order.length - 1);
+    if (fromIdx === clampedIdx) return;
+    order.splice(fromIdx, 1);
+    order.splice(clampedIdx, 0, id);
+    appState.order = order;
+    syncPanelsOrder();
+    saveAppState();
+    initProviderToggles();
+    applyEnabledLayout();
+  }
+
+  function clearDropIndicators() {
+    providerTogglesEl.querySelectorAll(".is-drop-before, .is-drop-after").forEach(el => {
+      el.classList.remove("is-drop-before", "is-drop-after");
+    });
+  }
 
   function initProviderToggles() {
+    const dict = t();
     providerTogglesEl.innerHTML = "";
-    PROVIDER_DEFS.forEach(def => {
+    providerToggleHandles.clear();
+    const defs = getAllProviderDefs();
+
+    defs.forEach((def, idx) => {
       const row = document.createElement("div");
-      row.className = "settings-row";
+      row.className = "settings-row is-provider-row";
+      row.draggable = true;
+      row.dataset.providerId = def.id;
+
+      const safeName = escapeHtml(def.name);
+      const editBtnMarkup = def.isCustom
+        ? `<button class="row-mini-btn" type="button" data-action="edit" aria-label="${escapeHtml(dict.editPlatformAria)}" title="${escapeHtml(dict.editPlatformAria)}">
+             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+               <path d="M11.4 2.6l2 2-7.6 7.6-2.6.6.6-2.6 7.6-7.6Z"></path>
+             </svg>
+           </button>`
+        : "";
+
       row.innerHTML = `
-        <span class="settings-row-label">${def.svg}<span>${def.name}</span></span>
-        <button class="liquid-toggle" type="button" role="switch" data-provider-switch="${def.id}" aria-checked="true" aria-label="${def.name}">
-          <span class="liquid-toggle__track"></span>
-          <span class="liquid-toggle__thumb"></span>
-        </button>
+        <span class="settings-row-label">
+          <span class="drag-grip" title="${escapeHtml(dict.dragReorderAria)}" aria-hidden="true">
+            <svg viewBox="0 0 12 14" fill="currentColor">
+              <circle cx="3.5" cy="3" r="1.15"></circle><circle cx="8.5" cy="3" r="1.15"></circle>
+              <circle cx="3.5" cy="7" r="1.15"></circle><circle cx="8.5" cy="7" r="1.15"></circle>
+              <circle cx="3.5" cy="11" r="1.15"></circle><circle cx="8.5" cy="11" r="1.15"></circle>
+            </svg>
+          </span>
+          ${def.svg}
+          <span class="settings-row-name" title="${safeName}">${safeName}</span>
+        </span>
+        <span class="settings-row-controls">
+          ${editBtnMarkup}
+          <button class="row-mini-btn" type="button" data-action="up" ${idx === 0 ? "disabled" : ""} aria-label="${escapeHtml(dict.moveUpAria)}" title="${escapeHtml(dict.moveUpAria)}">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5L8 6l3.5 3.5"></path></svg>
+          </button>
+          <button class="row-mini-btn" type="button" data-action="down" ${idx === defs.length - 1 ? "disabled" : ""} aria-label="${escapeHtml(dict.moveDownAria)}" title="${escapeHtml(dict.moveDownAria)}">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5L8 10l3.5-3.5"></path></svg>
+          </button>
+          <button class="liquid-toggle" type="button" role="switch" data-provider-switch="${escapeHtml(def.id)}" aria-checked="true" aria-label="${safeName}">
+            <span class="liquid-toggle__track"></span>
+            <span class="liquid-toggle__thumb"></span>
+          </button>
+        </span>
       `;
-      const btn = row.querySelector("button");
-      const handle = attachLiquidToggle(btn, appState.enabled.includes(def.id), nextOn => {
+
+      const upBtn = row.querySelector('[data-action="up"]');
+      const downBtn = row.querySelector('[data-action="down"]');
+      const editBtn = row.querySelector('[data-action="edit"]');
+      const switchBtn = row.querySelector("[data-provider-switch]");
+
+      upBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        moveProviderToIndex(def.id, idx - 1);
+      });
+      downBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        moveProviderToIndex(def.id, idx + 1);
+      });
+      if (editBtn) {
+        editBtn.addEventListener("click", e => {
+          e.stopPropagation();
+          closeTopMenus();
+          openPlatformModal("edit", def.id);
+        });
+      }
+
+      row.addEventListener("dragstart", e => {
+        if (e.target.closest("button")) {
+          e.preventDefault();
+          return;
+        }
+        draggingProviderId = def.id;
+        row.classList.add("is-dragging");
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", def.id);
+        }
+      });
+      row.addEventListener("dragend", () => {
+        draggingProviderId = null;
+        row.classList.remove("is-dragging");
+        clearDropIndicators();
+      });
+      row.addEventListener("dragover", e => {
+        if (!draggingProviderId || draggingProviderId === def.id) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        clearDropIndicators();
+        const rect = row.getBoundingClientRect();
+        const before = e.clientY < rect.top + rect.height / 2;
+        row.classList.add(before ? "is-drop-before" : "is-drop-after");
+      });
+      row.addEventListener("dragleave", () => {
+        row.classList.remove("is-drop-before", "is-drop-after");
+      });
+      row.addEventListener("drop", e => {
+        e.preventDefault();
+        if (!draggingProviderId || draggingProviderId === def.id) return;
+        const rect = row.getBoundingClientRect();
+        const before = e.clientY < rect.top + rect.height / 2;
+        const fromIdx = appState.order.indexOf(draggingProviderId);
+        let targetIdx = appState.order.indexOf(def.id);
+        if (fromIdx === -1 || targetIdx === -1) return;
+        if (!before) targetIdx += 1;
+        if (fromIdx < targetIdx) targetIdx -= 1;
+        const movedId = draggingProviderId;
+        draggingProviderId = null;
+        clearDropIndicators();
+        moveProviderToIndex(movedId, targetIdx);
+      });
+
+      const handle = attachLiquidToggle(switchBtn, appState.enabled.includes(def.id), nextOn => {
         if (nextOn) {
           if (!appState.enabled.includes(def.id)) {
-            appState.enabled = PROVIDER_DEFS.map(p => p.id).filter(
+            appState.enabled = appState.order.filter(
               id => appState.enabled.includes(id) || id === def.id
             );
           }
@@ -2910,7 +4304,7 @@
         applyEnabledLayout();
         syncProviderToggleLocks();
       });
-      providerToggleHandles.set(def.id, { btn, handle });
+      providerToggleHandles.set(def.id, { btn: switchBtn, handle });
       providerTogglesEl.appendChild(row);
     });
     syncProviderToggleLocks();
@@ -2918,7 +4312,7 @@
 
   function syncProviderToggleLocks() {
     const onlyOne = appState.enabled.length <= 1;
-    PROVIDER_DEFS.forEach(def => {
+    getAllProviderDefs().forEach(def => {
       const entry = providerToggleHandles.get(def.id);
       if (!entry) return;
       const isOn = appState.enabled.includes(def.id);
@@ -2928,8 +4322,10 @@
 
   function applyEnabledLayout() {
     const count = appState.enabled.length;
+    const useThreeCols = count === 3 || count >= 5;
     panelsEl.dataset.count = String(count);
-    shellEl.dataset.layout = String(count);
+    panelsEl.dataset.cols = useThreeCols ? "3" : (count === 1 ? "1" : "2");
+    shellEl.dataset.layout = useThreeCols ? "wide" : String(count);
     const now = Date.now();
     controllers.forEach(s => {
       const visible = appState.enabled.includes(s.key);
@@ -2940,6 +4336,459 @@
       }
     });
   }
+
+  /* Custom Platform Create / Edit Modal */
+  const addPlatformBtn = document.getElementById("add-platform-btn");
+  const platformModal = document.getElementById("platform-modal");
+  const platformModalTitle = document.getElementById("platform-modal-title");
+  const platformModalClose = document.getElementById("platform-modal-close");
+  const platformModeField = document.getElementById("platform-mode-field");
+  const modeTabPreset = document.getElementById("mode-tab-preset");
+  const modeTabBlank = document.getElementById("mode-tab-blank");
+  const platformPresetField = document.getElementById("platform-preset-field");
+  const presetPickerEl = document.getElementById("preset-picker");
+  const platformIconField = document.getElementById("platform-icon-field");
+  const iconPickerEl = document.getElementById("icon-picker");
+  const platformNameInput = document.getElementById("platform-name-input");
+  const dualPoolToggleBtn = document.getElementById("dual-pool-toggle");
+  const poolNamesGrid = document.getElementById("pool-names-grid");
+  const pool1NameInput = document.getElementById("pool1-name-input");
+  const pool2NameInput = document.getElementById("pool2-name-input");
+  const platformModalError = document.getElementById("platform-modal-error");
+  const platformDeleteBtn = document.getElementById("platform-delete-btn");
+  const platformCancelBtn = document.getElementById("platform-cancel-btn");
+  const platformSaveBtn = document.getElementById("platform-save-btn");
+
+  const modalDraft = {
+    action: "create", // "create" | "edit"
+    editId: null,
+    mode: "preset",   // "preset" | "blank"
+    basePreset: "codex",
+    iconId: "pulse",
+    dualPool: false,
+    nameTouched: false,
+    deleteArmed: false
+  };
+
+  function suggestPresetCloneName(presetId) {
+    const preset = BUILTIN_MAP.get(presetId);
+    const baseName = preset ? preset.name : "Custom";
+    const existing = new Set(getAllProviderDefs().map(d => d.name.toLowerCase()));
+    let n = 2;
+    while (existing.has(`${baseName} ${n}`.toLowerCase())) n++;
+    return `${baseName} ${n}`;
+  }
+
+  function renderPresetPicker() {
+    const dict = t();
+    presetPickerEl.innerHTML = BUILTIN_PROVIDER_DEFS.map(p => `
+      <button class="preset-option" type="button" data-preset="${p.id}" aria-pressed="${String(modalDraft.basePreset === p.id)}">
+        <span class="preset-option-mark" aria-hidden="true">${p.svg}</span>
+        <span class="preset-option-meta">
+          <span class="preset-option-name">${escapeHtml(p.name)}</span>
+          <span class="preset-option-sub">${escapeHtml(p.dualPool ? dict.presetDualHint : dict.presetSingleHint)}</span>
+        </span>
+      </button>
+    `).join("");
+
+    presetPickerEl.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const pid = btn.dataset.preset;
+        modalDraft.basePreset = pid;
+        const preset = BUILTIN_MAP.get(pid);
+        if (modalDraft.action === "create") {
+          const wantsDual = Boolean(preset?.dualPool);
+          setDraftDualPool(wantsDual, true);
+          if (wantsDual && preset?.pools?.length >= 2) {
+            pool1NameInput.value = preset.pools[0].label;
+            pool2NameInput.value = preset.pools[1].label;
+          }
+          platformNameInput.placeholder = suggestPresetCloneName(pid);
+        }
+        renderPresetPicker();
+      });
+    });
+  }
+
+  function renderIconPicker() {
+    iconPickerEl.innerHTML = CUSTOM_ICONS.map(ic => `
+      <button class="icon-option" type="button" data-icon-id="${ic.id}" aria-pressed="${String(modalDraft.iconId === ic.id)}" aria-label="${ic.id}">
+        ${ic.svg}
+      </button>
+    `).join("");
+
+    iconPickerEl.querySelectorAll("[data-icon-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        modalDraft.iconId = btn.dataset.iconId;
+        renderIconPicker();
+      });
+    });
+  }
+
+  function setDraftDualPool(val, animate = false, syncToggle = true) {
+    modalDraft.dualPool = Boolean(val);
+    if (syncToggle) dualPoolHandle.setChecked(modalDraft.dualPool, animate);
+    poolNamesGrid.classList.toggle("is-hidden", !modalDraft.dualPool);
+    if (modalDraft.dualPool) {
+      if (!pool1NameInput.value.trim()) {
+        pool1NameInput.value = modalDraft.mode === "preset" && modalDraft.basePreset === "antigravity"
+          ? "Gemini Models"
+          : (appState.lang === "en" ? "Pool A" : "模型池 A");
+      }
+      if (!pool2NameInput.value.trim()) {
+        pool2NameInput.value = modalDraft.mode === "preset" && modalDraft.basePreset === "antigravity"
+          ? "Claude and GPT Models"
+          : (appState.lang === "en" ? "Pool B" : "模型池 B");
+      }
+    }
+  }
+
+  const dualPoolHandle = attachLiquidToggle(dualPoolToggleBtn, false, nextOn => {
+    setDraftDualPool(nextOn, false, false);
+    platformModalError.textContent = "";
+  });
+
+  function setPlatformModalMode(mode) {
+    modalDraft.mode = mode === "blank" ? "blank" : "preset";
+    modeTabPreset.setAttribute("aria-selected", String(modalDraft.mode === "preset"));
+    modeTabBlank.setAttribute("aria-selected", String(modalDraft.mode === "blank"));
+    platformPresetField.classList.toggle("is-hidden", modalDraft.mode !== "preset");
+    platformIconField.classList.toggle("is-hidden", modalDraft.mode !== "blank");
+    platformModalError.textContent = "";
+
+    if (modalDraft.action === "create") {
+      if (modalDraft.mode === "preset") {
+        const preset = BUILTIN_MAP.get(modalDraft.basePreset) || BUILTIN_PROVIDER_DEFS[2];
+        platformNameInput.placeholder = suggestPresetCloneName(preset.id);
+        setDraftDualPool(Boolean(preset.dualPool), true);
+        if (preset.dualPool && preset.pools?.length >= 2) {
+          pool1NameInput.value = preset.pools[0].label;
+          pool2NameInput.value = preset.pools[1].label;
+        }
+      } else {
+        platformNameInput.placeholder = t().platformNamePlaceholder;
+        setDraftDualPool(false, true);
+        pool1NameInput.value = "";
+        pool2NameInput.value = "";
+      }
+    }
+  }
+
+  modeTabPreset.addEventListener("click", () => setPlatformModalMode("preset"));
+  modeTabBlank.addEventListener("click", () => setPlatformModalMode("blank"));
+  platformNameInput.addEventListener("input", () => {
+    modalDraft.nameTouched = true;
+    platformModalError.textContent = "";
+  });
+  pool1NameInput.addEventListener("input", () => { platformModalError.textContent = ""; });
+  pool2NameInput.addEventListener("input", () => { platformModalError.textContent = ""; });
+
+  function syncModalCopy() {
+    const dict = t();
+    platformNameInput.placeholder = (modalDraft.action === "create" && modalDraft.mode === "preset")
+      ? suggestPresetCloneName(modalDraft.basePreset)
+      : dict.platformNamePlaceholder;
+    pool1NameInput.placeholder = dict.pool1Placeholder;
+    pool2NameInput.placeholder = dict.pool2Placeholder;
+    platformModalTitle.textContent = modalDraft.action === "edit" ? dict.editPlatformTitle : dict.createPlatformTitle;
+    platformSaveBtn.textContent = modalDraft.action === "edit" ? dict.saveChangesBtn : dict.createConfirmBtn;
+    platformDeleteBtn.textContent = modalDraft.deleteArmed ? dict.deleteConfirmBtn : dict.deletePlatformBtn;
+    renderPresetPicker();
+  }
+
+  function openPlatformModal(action = "create", editId = null) {
+    closeTopMenus();
+    closeAllInfoPopovers();
+    closeJsonModal();
+
+    modalDraft.action = action;
+    modalDraft.editId = editId;
+    modalDraft.deleteArmed = false;
+    platformDeleteBtn.classList.remove("is-confirming");
+    platformModalError.textContent = "";
+
+    if (action === "edit" && editId) {
+      const cfg = (appState.customProviders || []).find(c => c.id === editId);
+      if (!cfg) return;
+      modalDraft.nameTouched = true;
+      modalDraft.mode = cfg.basePreset ? "preset" : "blank";
+      modalDraft.basePreset = cfg.basePreset || "codex";
+      modalDraft.iconId = cfg.iconId || "pulse";
+
+      platformModeField.classList.add("is-hidden");
+      platformPresetField.classList.toggle("is-hidden", !cfg.basePreset);
+      platformIconField.classList.toggle("is-hidden", Boolean(cfg.basePreset));
+      platformDeleteBtn.classList.remove("is-hidden");
+
+      platformNameInput.value = cfg.name;
+      pool1NameInput.value = cfg.pools?.[0]?.label || "";
+      pool2NameInput.value = cfg.pools?.[1]?.label || "";
+      setDraftDualPool(Boolean(cfg.dualPool), false);
+    } else {
+      modalDraft.nameTouched = false;
+      modalDraft.basePreset = "codex";
+      modalDraft.iconId = "pulse";
+      platformModeField.classList.remove("is-hidden");
+      platformDeleteBtn.classList.add("is-hidden");
+      platformNameInput.value = "";
+      pool1NameInput.value = "";
+      pool2NameInput.value = "";
+      setPlatformModalMode("preset");
+    }
+
+    renderPresetPicker();
+    renderIconPicker();
+    syncModalCopy();
+
+    platformModal.classList.add("is-open");
+    platformModal.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => {
+      platformNameInput.focus();
+      const len = platformNameInput.value.length;
+      try { platformNameInput.setSelectionRange(len, len); } catch (_) {}
+    });
+  }
+
+  function closePlatformModal() {
+    platformModal.classList.remove("is-open");
+    platformModal.setAttribute("aria-hidden", "true");
+    modalDraft.deleteArmed = false;
+    platformDeleteBtn.classList.remove("is-confirming");
+  }
+
+  function savePlatformModal() {
+    const dict = t();
+    const name = platformNameInput.value.trim().slice(0, 40);
+    if (!name) {
+      platformModalError.textContent = dict.nameRequiredErr;
+      platformNameInput.focus();
+      return;
+    }
+
+    const dualPool = modalDraft.dualPool;
+    const pool1Label = pool1NameInput.value.trim().slice(0, 36);
+    const pool2Label = pool2NameInput.value.trim().slice(0, 36);
+    if (dualPool && (!pool1Label || !pool2Label)) {
+      platformModalError.textContent = dict.poolNamesRequiredErr;
+      (!pool1Label ? pool1NameInput : pool2NameInput).focus();
+      return;
+    }
+
+    const pools = [
+      { id: "pool1", label: pool1Label || (appState.lang === "en" ? "Pool A" : "模型池 A") },
+      { id: "pool2", label: pool2Label || (appState.lang === "en" ? "Pool B" : "模型池 B") }
+    ];
+
+    if (modalDraft.action === "create") {
+      const id = `custom_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      const cfg = {
+        id,
+        name,
+        basePreset: modalDraft.mode === "preset" ? modalDraft.basePreset : null,
+        iconId: modalDraft.mode === "blank" ? modalDraft.iconId : "pulse",
+        dualPool,
+        pools
+      };
+      appState.customProviders.push(cfg);
+      appState.order.push(id);
+      appState.enabled = appState.order.filter(pid => appState.enabled.includes(pid) || pid === id);
+      appState.providers[id] = dualPool
+        ? {
+            activePool: "pool1",
+            pools: {
+              pool1: { nextReset: null, usage: 0 },
+              pool2: { nextReset: null, usage: 0 }
+            }
+          }
+        : { nextReset: null, usage: 0 };
+
+      saveAppState();
+      syncPanelsOrder();
+      initProviderToggles();
+      applyEnabledLayout();
+      applyLanguage();
+      closePlatformModal();
+      return;
+    }
+
+    // Edit existing custom platform
+    const cfg = (appState.customProviders || []).find(c => c.id === modalDraft.editId);
+    if (!cfg) {
+      closePlatformModal();
+      return;
+    }
+    const prevDual = Boolean(cfg.dualPool);
+    cfg.name = name;
+    cfg.basePreset = modalDraft.mode === "preset" ? modalDraft.basePreset : null;
+    cfg.iconId = modalDraft.mode === "blank" ? modalDraft.iconId : cfg.iconId;
+    cfg.dualPool = dualPool;
+    cfg.pools = pools;
+
+    // Lossless migration of provider usage/reset slot if pool mode toggled
+    const curStore = appState.providers[cfg.id];
+    if (dualPool && !prevDual) {
+      appState.providers[cfg.id] = {
+        activePool: "pool1",
+        pools: {
+          pool1: sanitizeSlot(curStore, null, 0),
+          pool2: { nextReset: null, usage: 0 }
+        }
+      };
+    } else if (!dualPool && prevDual) {
+      const activeSlot = curStore?.pools?.[curStore.activePool] || curStore?.pools?.pool1;
+      appState.providers[cfg.id] = sanitizeSlot(activeSlot, null, 0);
+    }
+
+    saveAppState();
+    remountSinglePanel(cfg.id);
+    initProviderToggles();
+    applyEnabledLayout();
+    applyLanguage();
+    closePlatformModal();
+  }
+
+  function deleteCurrentCustomPlatform() {
+    const id = modalDraft.editId;
+    if (!id) return;
+    if (!modalDraft.deleteArmed) {
+      modalDraft.deleteArmed = true;
+      platformDeleteBtn.classList.add("is-confirming");
+      platformDeleteBtn.textContent = t().deleteConfirmBtn;
+      return;
+    }
+
+    appState.customProviders = (appState.customProviders || []).filter(c => c.id !== id);
+    appState.order = (appState.order || []).filter(pid => pid !== id);
+    appState.enabled = (appState.enabled || []).filter(pid => pid !== id);
+    delete appState.providers[id];
+    if (!appState.enabled.length && appState.order.length) {
+      appState.enabled = [appState.order[0]];
+    }
+
+    removePanel(id);
+    saveAppState();
+    initProviderToggles();
+    applyEnabledLayout();
+    applyLanguage();
+    closePlatformModal();
+  }
+
+  addPlatformBtn.addEventListener("click", () => openPlatformModal("create"));
+  platformModalClose.addEventListener("click", closePlatformModal);
+  platformCancelBtn.addEventListener("click", closePlatformModal);
+  platformSaveBtn.addEventListener("click", savePlatformModal);
+  platformDeleteBtn.addEventListener("click", deleteCurrentCustomPlatform);
+  platformModal.addEventListener("click", e => {
+    if (e.target === platformModal) closePlatformModal();
+  });
+  [platformNameInput, pool1NameInput, pool2NameInput].forEach(inp => {
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        savePlatformModal();
+      }
+    });
+  });
+
+  /* JSON State Import / Export Modal */
+  const openJsonModalBtn = document.getElementById("open-json-modal-btn");
+  const jsonModal = document.getElementById("json-modal");
+  const jsonModalClose = document.getElementById("json-modal-close");
+  const jsonCancelBtn = document.getElementById("json-cancel-btn");
+  const jsonCopyBtn = document.getElementById("json-copy-btn");
+  const jsonDownloadBtn = document.getElementById("json-download-btn");
+  const jsonFileBtn = document.getElementById("json-file-btn");
+  const jsonFileInput = document.getElementById("json-file-input");
+  const jsonStateTextarea = document.getElementById("json-state-textarea");
+  const jsonApplyBtn = document.getElementById("json-apply-btn");
+  const jsonModalStatus = document.getElementById("json-modal-status");
+
+  function setJsonModalStatus(msg, isError = false) {
+    jsonModalStatus.textContent = msg;
+    jsonModalStatus.classList.toggle("is-error", isError);
+  }
+
+  function openJsonModal() {
+    closeTopMenus();
+    closeAllInfoPopovers();
+    closePlatformModal();
+    jsonStateTextarea.value = JSON.stringify(appState, null, 2);
+    setJsonModalStatus("");
+    jsonModal.classList.add("is-open");
+    jsonModal.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => {
+      jsonStateTextarea.focus();
+      jsonStateTextarea.setSelectionRange(0, 0);
+      jsonStateTextarea.scrollTop = 0;
+    });
+  }
+
+  function closeJsonModal() {
+    jsonModal.classList.remove("is-open");
+    jsonModal.setAttribute("aria-hidden", "true");
+  }
+
+  async function applyJsonText(rawText) {
+    try {
+      const parsed = JSON.parse(rawText);
+      const nextState = sanitizeAppState(parsed);
+      appState = nextState;
+      saveAppState();
+      wakeToggleHandle.setChecked(appState.wakeLockPreferred, false);
+      if (appState.wakeLockPreferred) await requestWakeLock();
+      else await releaseWakeLock();
+      rebuildAllPanels();
+      initProviderToggles();
+      applyEnabledLayout();
+      applyLanguage();
+      jsonStateTextarea.value = JSON.stringify(appState, null, 2);
+      setJsonModalStatus(t().jsonAppliedOk, false);
+    } catch (_) {
+      setJsonModalStatus(t().jsonInvalidErr, true);
+    }
+  }
+
+  openJsonModalBtn.addEventListener("click", openJsonModal);
+  jsonModalClose.addEventListener("click", closeJsonModal);
+  jsonCancelBtn.addEventListener("click", closeJsonModal);
+  jsonModal.addEventListener("click", e => {
+    if (e.target === jsonModal) closeJsonModal();
+  });
+  jsonCopyBtn.addEventListener("click", async () => {
+    const ok = await writeClipboard(JSON.stringify(appState, null, 2));
+    setJsonModalStatus(ok ? t().jsonCopiedOk : t().copiedFail, !ok);
+  });
+  jsonDownloadBtn.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `weekly-pace-state-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setJsonModalStatus(t().jsonDownloadedOk, false);
+  });
+  jsonFileBtn.addEventListener("click", () => {
+    jsonFileInput.value = "";
+    jsonFileInput.click();
+  });
+  jsonFileInput.addEventListener("change", async () => {
+    const file = jsonFileInput.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      jsonStateTextarea.value = text;
+      await applyJsonText(text);
+    } catch (_) {
+      setJsonModalStatus(t().jsonInvalidErr, true);
+    }
+  });
+  jsonApplyBtn.addEventListener("click", () => {
+    applyJsonText(jsonStateTextarea.value);
+  });
 
   /* Screen Wake Lock (Merged into Settings with Liquid Toggle) */
   const wakeToggleBtn = document.getElementById("wake-toggle");
@@ -3129,10 +4978,16 @@
       if (typeof dict[key] === "string") el.textContent = dict[key];
     });
     renderTrackerLinks();
+    initProviderToggles();
+    syncModalCopy();
     controllers.forEach(s => {
       const site = getSiteById(s.def.sourceSiteId);
-      s.pasteLabel.textContent = dict.pasteFromBtn(site.name);
+      s.pasteLabel.textContent = site ? dict.pasteFromBtn(site.name) : dict.pasteGenericBtn;
       s.infoBtn.setAttribute("aria-label", dict.sustainableInfoAria);
+      if (s.cardEditBtn) {
+        s.cardEditBtn.setAttribute("aria-label", dict.editPlatformAria);
+        s.cardEditBtn.title = dict.editPlatformAria;
+      }
       updatePanel(s, Date.now());
     });
   }
@@ -3204,6 +5059,14 @@
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
+      if (platformModal.classList.contains("is-open")) {
+        closePlatformModal();
+        return;
+      }
+      if (jsonModal.classList.contains("is-open")) {
+        closeJsonModal();
+        return;
+      }
       closeTopMenus();
       closeAllInfoPopovers();
     }
@@ -3221,8 +5084,9 @@
       updatePanel(s, now);
       const slot = getActiveSlot(s.def);
       if (slot.nextReset && document.activeElement !== s.relativeInput) {
-        s.relativeInput.value = formatRelative(slot.nextReset - now);
-        syncMaskGhost(s.relativeGhost, s.relativeInput.value, REL_MASK_TEMPLATE);
+        const nextRel = formatRelative(slot.nextReset - now);
+        if (s.relativeMask) s.relativeMask.setValue(nextRel);
+        else s.relativeInput.value = nextRel;
       }
     });
   }, 1000);
